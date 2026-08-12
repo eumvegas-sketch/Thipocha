@@ -1,0 +1,2640 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Workroom | ห้องทำงานทีม AI</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-2: #0a1c32;
+      --panel: rgba(8, 25, 45, .88);
+      --panel-2: rgba(10, 36, 64, .92);
+      --line: #1d76b7;
+      --line-soft: rgba(75, 190, 255, .28);
+      --cyan: #5be7ff;
+      --blue: #2c9cff;
+      --mint: #4ef0a8;
+      --lime: #c8ff6b;
+      --amber: #ffd166;
+      --pink: #ff6ec7;
+      --red: #ff6678;
+      --text: #e7fbff;
+      --muted: #8db8ce;
+      --wood: #7a4a2a;
+      --wood-2: #b06f3a;
+      --floor: #5a351f;
+      --shadow: 0 18px 60px rgba(0, 0, 0, .42);
+      --radius: 8px;
+      --mono: "Courier New", Consolas, monospace;
+      --thai: Tahoma, "Noto Sans Thai", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--thai);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(91, 231, 255, .18), transparent 28%),
+        radial-gradient(circle at 86% 22%, rgba(255, 110, 199, .14), transparent 26%),
+        linear-gradient(145deg, #03070d, #07111f 38%, #0a1729);
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 72px minmax(0, 1fr) 34px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 18px;
+      background: rgba(3, 10, 20, .78);
+      border-bottom: 1px solid var(--line-soft);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #07111f;
+      background: linear-gradient(135deg, var(--cyan), var(--mint));
+      border: 2px solid rgba(255,255,255,.75);
+      border-radius: 8px;
+      box-shadow: 0 0 22px rgba(91, 231, 255, .42);
+      font-family: var(--mono);
+      font-weight: 900;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab {
+      white-space: nowrap;
+      color: var(--muted);
+      background: rgba(15, 46, 79, .64);
+      border: 1px solid rgba(91, 231, 255, .18);
+      border-radius: 8px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .tab:hover,
+    .tab.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 16px rgba(91, 231, 255, .14), 0 0 18px rgba(91, 231, 255, .13);
+    }
+
+    .metrics {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-soft);
+      background: rgba(9, 30, 54, .78);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--mint);
+      box-shadow: 0 0 12px var(--mint);
+      flex: 0 0 auto;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px minmax(520px, 1fr) 330px;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active-view {
+      display: grid;
+    }
+
+    .subpage {
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+      align-content: start;
+    }
+
+    .wide-panel {
+      min-height: 520px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .workspace-files {
+      display: grid;
+      gap: 8px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid rgba(91, 231, 255, .16);
+      border-radius: 8px;
+      background: rgba(11,39,70,.52);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .file-row small {
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .folder-map {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .folder-step {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid rgba(91, 231, 255, .16);
+      border-radius: 8px;
+      background: rgba(11,39,70,.46);
+    }
+
+    .folder-step b {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #07111f;
+      background: linear-gradient(135deg, var(--cyan), var(--mint));
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .folder-step strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .folder-step span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .folder-step code {
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .output-box {
+      min-height: 210px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      color: var(--text);
+      background: rgba(4,14,25,.7);
+      border: 1px solid rgba(91,231,255,.16);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .card-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-card {
+      padding: 12px;
+      border: 1px solid rgba(91,231,255,.18);
+      border-radius: 8px;
+      background: rgba(11,39,70,.58);
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .mini-card span,
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel), rgba(6, 19, 35, .94));
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(91, 231, 255, .12), inset 0 0 28px rgba(44, 156, 255, .08);
+    }
+
+    .panel-head {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(9, 36, 66, .9);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .panel-title {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      background: rgba(4, 14, 25, .85);
+      border: 1px solid var(--line-soft);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { border-color: var(--cyan); color: #fff; }
+
+    .panel-body {
+      padding: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      background: rgba(13, 46, 80, .64);
+      border: 1px solid rgba(91, 231, 255, .18);
+      border-radius: 8px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    .stat.good strong { color: var(--mint); }
+    .stat.warn strong { color: var(--amber); }
+    .stat.hot strong { color: var(--pink); }
+
+    .agent-list {
+      display: grid;
+      gap: 10px;
+      max-height: 430px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .agent-card {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(11, 39, 70, .7);
+      border: 1px solid rgba(91, 231, 255, .18);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: .16s ease;
+    }
+
+    .agent-card:hover,
+    .agent-card.active {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(91, 231, 255, .12);
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #102b4a, #071421);
+      border: 2px solid currentColor;
+      border-radius: 8px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-weight: 900;
+      position: relative;
+    }
+
+    .avatar::before,
+    .avatar::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      top: 14px;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .avatar::before { left: 12px; }
+    .avatar::after { right: 12px; }
+
+    .agent-name {
+      font-weight: 800;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .agent-role {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      border: 1px solid rgba(78, 240, 168, .32);
+      color: var(--mint);
+      background: rgba(78, 240, 168, .1);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 7px;
+      border-radius: 999px;
+    }
+
+    .room {
+      min-height: 612px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      overflow: hidden;
+    }
+
+    .pixel-room {
+      position: relative;
+      min-height: 520px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(115, 255, 189, .18), transparent 30%),
+        linear-gradient(180deg, #8fbad6 0 36%, #5f7485 36% 46%, #1e2730 46% 100%);
+      isolation: isolate;
+    }
+
+    .pixel-room::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 72px 72px,
+        linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px) 0 0 / 72px 72px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .office-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56%;
+      background:
+        linear-gradient(30deg, rgba(255,255,255,.055) 12%, transparent 12% 88%, rgba(255,255,255,.055) 88%) 0 0 / 64px 64px,
+        linear-gradient(150deg, rgba(0,0,0,.14) 12%, transparent 12% 88%, rgba(0,0,0,.14) 88%) 0 0 / 64px 64px,
+        linear-gradient(180deg, #b58a5a, #6f472b);
+      border-top: 1px solid rgba(91, 231, 255, .18);
+      clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+      z-index: 1;
+    }
+
+    .sprite {
+      position: absolute;
+      background-image: url("office.png");
+      background-repeat: no-repeat;
+      background-size: 1536px 1024px;
+      image-rendering: auto;
+      filter: drop-shadow(0 16px 14px rgba(0,0,0,.34));
+      z-index: 3;
+    }
+
+    .pixel-room img.sprite {
+      background-image: none;
+      background-size: auto;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .wall-light {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 18px;
+      height: 46%;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 128px) 0 0 / 128px 100%,
+        radial-gradient(circle at 18% 52%, rgba(122,220,255,.34), transparent 27%),
+        radial-gradient(circle at 72% 34%, rgba(255,209,102,.16), transparent 26%),
+        linear-gradient(180deg, rgba(27,40,52,.62), rgba(18,24,33,.14));
+      border-radius: 8px;
+      border: 1px solid rgba(91,231,255,.12);
+      pointer-events: none;
+    }
+
+    .pixel-sign {
+      position: absolute;
+      right: 258px;
+      top: 52px;
+      z-index: 3;
+      width: 178px;
+      min-height: 92px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      color: #fff;
+      text-align: center;
+      font: 900 24px/1.05 var(--mono);
+      text-shadow: 0 0 14px rgba(91,231,255,.8);
+      background: linear-gradient(180deg, #12151c, #090d13);
+      border: 4px solid #3e536c;
+      box-shadow: 0 16px 32px rgba(0,0,0,.34), inset 0 0 18px rgba(91,231,255,.18);
+    }
+
+    .asset-desk-main {
+      left: 28%;
+      bottom: 22%;
+      width: 300px;
+      height: 150px;
+      background-position: -225px -565px;
+      transform: scale(.74);
+      transform-origin: left bottom;
+      z-index: 5;
+    }
+
+    .asset-workstation {
+      right: 210px;
+      top: 92px;
+      width: 335px;
+      height: 255px;
+      background-position: -775px -72px;
+      transform: scale(.76);
+      transform-origin: right top;
+      z-index: 3;
+    }
+
+    .asset-shelf {
+      right: 34px;
+      top: 44px;
+      width: 170px;
+      height: 265px;
+      background-position: -1132px -58px;
+      transform: scale(.86);
+      transform-origin: right top;
+      z-index: 3;
+    }
+
+    .asset-whiteboard {
+      left: 34px;
+      top: 62px;
+      width: 180px;
+      height: 160px;
+      background-position: -1315px -80px;
+      transform: scale(.72);
+      transform-origin: left top;
+      z-index: 3;
+    }
+
+    .asset-sofa {
+      right: 218px;
+      bottom: 88px;
+      width: 215px;
+      height: 160px;
+      background-position: -887px -528px;
+      transform: scale(.82);
+      transform-origin: center bottom;
+      z-index: 4;
+    }
+
+    .asset-rug {
+      left: 42%;
+      bottom: 20px;
+      width: 320px;
+      height: 155px;
+      background-position: -713px -813px;
+      opacity: .94;
+      z-index: 2;
+      transform: translateX(-50%) scale(1.15);
+      transform-origin: center bottom;
+    }
+
+    .asset-plant-left {
+      left: 38px;
+      bottom: 18px;
+      width: 150px;
+      height: 195px;
+      background-position: -38px -748px;
+      transform: scale(.56);
+      transform-origin: left bottom;
+      z-index: 7;
+    }
+
+    .asset-plant-mid {
+      right: 30px;
+      bottom: 88px;
+      width: 125px;
+      height: 155px;
+      background-position: -1138px -608px;
+      transform: scale(.68);
+      transform-origin: center bottom;
+      z-index: 7;
+    }
+
+    .asset-board {
+      left: 232px;
+      top: 62px;
+      width: 155px;
+      height: 86px;
+      background-position: -912px -80px;
+      z-index: 3;
+    }
+
+    .asset-clock {
+      right: 250px;
+      top: 184px;
+      width: 70px;
+      height: 70px;
+      background-position: -1028px -403px;
+      transform: scale(.72);
+      z-index: 3;
+    }
+
+    .asset-window {
+      left: 74px;
+      top: 168px;
+      width: 138px;
+      height: 122px;
+      z-index: 3;
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,.26)) drop-shadow(0 0 16px rgba(91,231,255,.18));
+    }
+
+    .asset-cabinet-left {
+      left: 20px;
+      bottom: 104px;
+      width: 146px;
+      height: 290px;
+      transform: scale(.72);
+      transform-origin: left bottom;
+      z-index: 4;
+    }
+
+    .asset-desk-two {
+      left: 46%;
+      bottom: 128px;
+      width: 304px;
+      height: 144px;
+      transform: translateX(-50%) scale(.62);
+      transform-origin: center bottom;
+      z-index: 4;
+    }
+
+    .asset-monitor {
+      left: 47%;
+      bottom: 202px;
+      width: 86px;
+      height: 88px;
+      transform: translateX(-50%) scale(.7);
+      z-index: 6;
+    }
+
+    .asset-sideboard {
+      right: 74px;
+      bottom: 18px;
+      width: 171px;
+      height: 158px;
+      transform: scale(.72);
+      transform-origin: right bottom;
+      z-index: 8;
+    }
+
+    .asset-wardrobe {
+      right: 8px;
+      bottom: 146px;
+      width: 171px;
+      height: 204px;
+      transform: scale(.62);
+      transform-origin: right bottom;
+      z-index: 4;
+    }
+
+    .asset-books {
+      right: 268px;
+      top: 236px;
+      width: 141px;
+      height: 70px;
+      transform: scale(.78);
+      z-index: 4;
+    }
+
+    .asset-notice {
+      left: 232px;
+      top: 166px;
+      width: 103px;
+      height: 72px;
+      transform: scale(.75);
+      z-index: 3;
+    }
+
+    .agent-sprite {
+      width: 118px;
+      height: 292px;
+      z-index: 5;
+      cursor: pointer;
+      transition: transform .16s ease, filter .16s ease;
+      transform: scale(var(--s, .55));
+      transform-origin: center bottom;
+    }
+
+    .agent-wrap {
+      position: absolute;
+      width: 112px;
+      cursor: pointer;
+      transform: scale(var(--s, .55));
+      transform-origin: center bottom;
+      transition: transform .16s ease, filter .16s ease;
+      filter: drop-shadow(0 16px 14px rgba(0,0,0,.34));
+    }
+
+    .agent-wrap .agent-sprite {
+      position: static;
+      display: block;
+      width: 100%;
+      height: auto;
+      transform: none;
+      filter: none;
+      background-image: none;
+      object-fit: contain;
+    }
+
+    .agent-wrap .agent-sprite:hover {
+      transform: none;
+      filter: none;
+    }
+
+    .agent-wrap:hover,
+    .agent-wrap.active-agent {
+      transform: translateY(-5px) scale(var(--s, .55));
+      filter: drop-shadow(0 0 18px rgba(91,231,255,.38)) drop-shadow(0 16px 14px rgba(0,0,0,.36));
+    }
+
+    .agent-wrap::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -52px;
+      width: 28px;
+      height: 42px;
+      background: linear-gradient(180deg, #d9ff72, #20e777 58%, #08a94c);
+      clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
+      transform: translateX(-50%);
+      filter: drop-shadow(0 0 12px rgba(78,240,168,.85));
+      opacity: 0;
+      transition: .16s ease;
+    }
+
+    .agent-wrap.active-agent::before,
+    .agent-wrap:hover::before {
+      opacity: 1;
+    }
+
+    .agent-sprite:hover {
+      transform: translateY(-5px) scale(var(--s, .55));
+      filter: drop-shadow(0 0 18px rgba(91,231,255,.38)) drop-shadow(0 16px 14px rgba(0,0,0,.36));
+    }
+
+    .agent-sprite small {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      color: var(--text);
+      background: rgba(3,10,20,.88);
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font: 800 11px var(--mono);
+      white-space: nowrap;
+    }
+
+    .agent-wrap small {
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      color: var(--text);
+      background: rgba(3,10,20,.9);
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font: 800 11px var(--mono);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .agent-mali {
+      left: 25%;
+      bottom: 154px;
+      background-position: -58px -62px;
+      --s: .42;
+      z-index: 6;
+    }
+
+    .agent-jing {
+      left: 36%;
+      bottom: 164px;
+      background-position: -225px -65px;
+      --s: .41;
+      z-index: 6;
+    }
+
+    .agent-krit {
+      left: 50%;
+      bottom: 138px;
+      background-position: -382px -75px;
+      --s: .43;
+      z-index: 7;
+    }
+
+    .agent-beam {
+      left: 59%;
+      bottom: 178px;
+      background-position: -528px -70px;
+      --s: .41;
+      z-index: 6;
+    }
+
+    .agent-qa {
+      left: 69%;
+      bottom: 126px;
+      background-position: -665px -72px;
+      --s: .42;
+      z-index: 7;
+    }
+
+    .room-label {
+      position: absolute;
+      left: 24px;
+      top: 24px;
+      z-index: 6;
+      padding: 11px 13px;
+      max-width: 280px;
+      background: rgba(4, 14, 25, .78);
+      border: 1px solid rgba(91,231,255,.28);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.24);
+    }
+
+    .room-label strong {
+      display: block;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .8px;
+      margin-bottom: 5px;
+    }
+
+    .room-label span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .life-hud {
+      position: absolute;
+      left: 18px;
+      bottom: 16px;
+      z-index: 8;
+      display: grid;
+      grid-template-columns: 64px minmax(160px, 230px);
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      color: #122116;
+      background: linear-gradient(180deg, rgba(247,255,239,.96), rgba(205,241,196,.96));
+      border: 2px solid rgba(255,255,255,.75);
+      border-radius: 8px;
+      box-shadow: 0 16px 30px rgba(0,0,0,.28);
+    }
+
+    .portrait {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      color: #063018;
+      background: radial-gradient(circle at 50% 28%, #dbff95, #39d777 70%);
+      border: 3px solid #fff;
+      border-radius: 8px;
+      font: 900 22px var(--mono);
+      box-shadow: inset 0 -8px 0 rgba(0,0,0,.08);
+    }
+
+    .life-name {
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .needs {
+      display: grid;
+      gap: 6px;
+    }
+
+    .need {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .need-bar {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(13,64,31,.18);
+      border: 1px solid rgba(13,64,31,.16);
+    }
+
+    .need-bar i {
+      display: block;
+      width: var(--w);
+      height: 100%;
+      background: linear-gradient(90deg, #1bbc5d, #bfff63);
+      border-radius: inherit;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      left: 51%;
+      top: 18%;
+      z-index: 9;
+      max-width: 290px;
+      min-height: 70px;
+      padding: 14px 16px;
+      color: #19321f;
+      background: rgba(255,255,255,.96);
+      border: 3px solid rgba(255,255,255,.78);
+      border-radius: 22px;
+      box-shadow: 0 18px 38px rgba(0,0,0,.25);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 38px;
+      bottom: -18px;
+      width: 28px;
+      height: 28px;
+      background: inherit;
+      border-right: 3px solid rgba(255,255,255,.78);
+      border-bottom: 3px solid rgba(255,255,255,.78);
+      transform: rotate(45deg);
+    }
+
+    .quick-actions {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 8;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 390px;
+    }
+
+    .quick-action {
+      min-height: 36px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.68);
+      color: #113119;
+      background: linear-gradient(180deg, #f8fff2, #b8f29a);
+      box-shadow: 0 10px 20px rgba(0,0,0,.18);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .quick-action:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .neon-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(91,231,255,.42), transparent);
+      z-index: 2;
+    }
+
+    .window {
+      position: absolute;
+      top: 48px;
+      left: 40px;
+      width: 36%;
+      height: 180px;
+      border: 8px solid #12233a;
+      background:
+        linear-gradient(180deg, rgba(91,231,255,.42), rgba(44,156,255,.2)),
+        linear-gradient(120deg, transparent 0 48%, rgba(255,255,255,.24) 49% 51%, transparent 52%),
+        radial-gradient(circle at 70% 75%, #f6d365 0 20px, transparent 22px),
+        linear-gradient(180deg, #41b8ff, #0d4a80);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.08), 0 16px 40px rgba(0,0,0,.3);
+    }
+
+    .window::before,
+    .window::after {
+      content: "";
+      position: absolute;
+      background: #12233a;
+    }
+
+    .window::before { left: 50%; top: 0; width: 8px; height: 100%; transform: translateX(-50%); }
+    .window::after { left: 0; top: 50%; width: 100%; height: 8px; transform: translateY(-50%); }
+
+    .poster {
+      position: absolute;
+      top: 48px;
+      right: 34%;
+      width: 118px;
+      min-height: 150px;
+      padding: 13px 10px;
+      display: grid;
+      gap: 4px;
+      place-items: center;
+      color: var(--text);
+      font-family: var(--mono);
+      font-weight: 900;
+      text-align: center;
+      background: #251829;
+      border: 4px solid #3b4f6b;
+      box-shadow: 0 12px 28px rgba(0,0,0,.3);
+    }
+
+    .poster span:nth-child(1) { color: var(--pink); }
+    .poster span:nth-child(2) { color: var(--cyan); }
+    .poster span:nth-child(3) { color: var(--mint); }
+    .poster span:nth-child(4) { color: var(--amber); }
+
+    .board {
+      position: absolute;
+      top: 52px;
+      right: 50px;
+      width: 220px;
+      height: 126px;
+      padding: 18px 12px;
+      color: #fff;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 900;
+      background: #15161d;
+      border: 5px solid #34415d;
+      box-shadow: 0 12px 30px rgba(0,0,0,.34);
+    }
+
+    .shelf {
+      position: absolute;
+      right: 48px;
+      top: 208px;
+      width: 250px;
+      height: 110px;
+      background:
+        linear-gradient(90deg, transparent 32%, rgba(0,0,0,.16) 33% 34%, transparent 35% 66%, rgba(0,0,0,.16) 67% 68%, transparent 69%),
+        linear-gradient(180deg, transparent 47%, rgba(0,0,0,.2) 48% 53%, transparent 54%),
+        linear-gradient(135deg, #6b4024, #a56635);
+      border: 5px solid #4b2b18;
+      box-shadow: 0 16px 28px rgba(0,0,0,.28);
+    }
+
+    .floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56%;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 58px),
+        repeating-linear-gradient(165deg, rgba(0,0,0,.18) 0 2px, transparent 2px 46px),
+        linear-gradient(180deg, var(--wood-2), var(--floor));
+      clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+      z-index: -1;
+    }
+
+    .desk {
+      position: absolute;
+      width: 115px;
+      height: 58px;
+      background: linear-gradient(180deg, #c47a3d, #7e4829);
+      border: 4px solid #4a2a19;
+      border-radius: 6px;
+      box-shadow: 0 14px 22px rgba(0,0,0,.24);
+    }
+
+    .desk::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: -34px;
+      width: 70px;
+      height: 36px;
+      background: #07111f;
+      border: 4px solid #2c9cff;
+      box-shadow: inset 0 0 18px rgba(91,231,255,.26);
+    }
+
+    .desk.one { left: 28%; top: 58%; }
+    .desk.two { left: 45%; top: 52%; transform: scale(.9); }
+    .desk.three { left: 62%; top: 65%; transform: scale(.86); }
+
+    .plant {
+      position: absolute;
+      left: 35%;
+      top: 34%;
+      width: 38px;
+      height: 64px;
+      border-bottom: 22px solid #9d6231;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+    }
+
+    .plant::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: -16px;
+      width: 72px;
+      height: 42px;
+      background:
+        radial-gradient(ellipse at 15% 90%, var(--mint) 0 18px, transparent 19px),
+        radial-gradient(ellipse at 48% 65%, #45cb78 0 21px, transparent 22px),
+        radial-gradient(ellipse at 80% 90%, #6dff92 0 18px, transparent 19px);
+    }
+
+    .bot {
+      position: absolute;
+      width: 58px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      color: #06101d;
+      font-family: var(--mono);
+      font-weight: 900;
+      filter: drop-shadow(0 12px 8px rgba(0,0,0,.25));
+      cursor: pointer;
+      transition: transform .16s ease;
+    }
+
+    .bot:hover { transform: translateY(-4px); }
+
+    .bot-head {
+      width: 48px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: currentColor;
+      border: 4px solid #07111f;
+      border-radius: 10px;
+      position: relative;
+      color: #07111f;
+    }
+
+    .bot-head::before,
+    .bot-head::after {
+      content: "";
+      position: absolute;
+      top: 15px;
+      width: 7px;
+      height: 7px;
+      background: #07111f;
+      box-shadow: 0 0 8px #fff;
+    }
+
+    .bot-head::before { left: 12px; }
+    .bot-head::after { right: 12px; }
+
+    .bot-body {
+      width: 38px;
+      height: 34px;
+      margin: -3px auto 0;
+      background: currentColor;
+      border: 4px solid #07111f;
+      border-radius: 7px;
+    }
+
+    .bot small {
+      position: absolute;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+      color: var(--text);
+      background: rgba(3,10,20,.82);
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .b1 { left: 27%; top: 44%; color: var(--cyan); }
+    .b2 { left: 43%; top: 39%; color: var(--pink); }
+    .b3 { left: 55%; top: 50%; color: var(--mint); }
+    .b4 { left: 70%; top: 47%; color: var(--amber); }
+    .b5 { left: 78%; top: 62%; color: #d4f1ff; }
+
+    .command-strip {
+      display: grid;
+      grid-template-columns: 170px 1fr auto auto;
+      gap: 10px;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(237,255,230,.92), rgba(168,218,153,.94));
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .command-strip .field {
+      color: #17321d;
+      background: rgba(255,255,255,.86);
+      border-color: rgba(49, 132, 62, .32);
+    }
+
+    .command-strip .field::placeholder {
+      color: rgba(23,50,29,.62);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 42px;
+      color: var(--text);
+      background: rgba(4, 14, 25, .9);
+      border: 1px solid rgba(91, 231, 255, .28);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(91, 231, 255, .12);
+    }
+
+    .btn {
+      min-height: 42px;
+      border: 1px solid rgba(91, 231, 255, .45);
+      background: linear-gradient(180deg, rgba(44,156,255,.34), rgba(16,69,117,.92));
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(91, 231, 255, .18);
+    }
+
+    .btn.primary {
+      color: #06101d;
+      border-color: rgba(200,255,107,.7);
+      background: linear-gradient(180deg, var(--lime), var(--mint));
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .form-grid label {
+      color: var(--muted);
+      font-size: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task {
+      padding: 10px;
+      border: 1px solid rgba(91, 231, 255, .18);
+      border-radius: 8px;
+      background: rgba(11, 39, 70, .58);
+    }
+
+    .task-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .task-owner {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .tag {
+      color: var(--amber);
+      background: rgba(255, 209, 102, .1);
+      border: 1px solid rgba(255, 209, 102, .24);
+      border-radius: 999px;
+      padding: 4px 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .bar {
+      height: 9px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(91, 231, 255, .16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      background: linear-gradient(90deg, var(--blue), var(--mint));
+      box-shadow: 0 0 12px rgba(91, 231, 255, .48);
+    }
+
+    .chat {
+      display: grid;
+      gap: 9px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .msg {
+      padding: 9px 10px;
+      border-left: 3px solid var(--cyan);
+      background: rgba(11, 39, 70, .58);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .msg strong {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .msg p {
+      margin: 4px 0 0;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .mini-table {
+      display: grid;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(91, 231, 255, .12);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .row span { color: var(--muted); }
+    .row strong { color: var(--text); }
+    .row .up { color: var(--mint); }
+    .row .down { color: var(--red); }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 16px;
+      color: var(--muted);
+      background: rgba(3, 10, 20, .86);
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .footer strong { color: var(--amber); }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+
+      .right-stack {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-rows: auto minmax(0, 1fr) auto; }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .right-stack {
+        grid-template-columns: 1fr;
+      }
+
+      .room { min-height: 560px; }
+      .pixel-room { min-height: 470px; }
+      .room-label { left: 14px; right: 14px; max-width: none; }
+      .asset-workstation { right: -56px; top: 68px; transform: scale(.72); transform-origin: right top; }
+      .asset-shelf, .asset-whiteboard, .asset-clock { display: none; }
+      .asset-desk-main { left: 6%; bottom: 10%; transform: scale(.72); }
+      .asset-sofa { right: 4%; bottom: 9%; transform: scale(.72); transform-origin: right bottom; }
+      .asset-rug { left: 34%; bottom: -1%; transform: scale(.72); transform-origin: center bottom; }
+      .asset-plant-left { transform: scale(.5); }
+      .asset-plant-mid { right: 2%; transform: scale(.55); }
+      .asset-board { left: 37%; top: 26%; transform: scale(.68); }
+      .agent-mali { left: 8%; bottom: 28%; --s: .39; }
+      .agent-jing { left: 25%; bottom: 31%; --s: .38; }
+      .agent-krit { left: 42%; bottom: 28%; --s: .39; }
+      .agent-beam { left: 58%; bottom: 31%; --s: .38; }
+      .agent-qa { left: 73%; bottom: 27%; --s: .39; }
+      .command-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <h1>AI Workroom</h1>
+          <span>TEAM OPS DASHBOARD</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="เมนูหลัก">
+        <button class="tab active" data-view="dashboard">Dashboard</button>
+        <button class="tab" data-view="agents">Agents</button>
+        <button class="tab" data-view="projects">Projects</button>
+        <button class="tab" data-view="knowledge">Knowledge</button>
+        <button class="tab" data-view="automation">Automation</button>
+        <button class="tab" data-view="analytics">Analytics</button>
+      </nav>
+
+      <div class="metrics" aria-label="สถานะรวม">
+        <div class="chip"><span class="dot"></span>ONLINE</div>
+        <div class="chip">TASKS 18</div>
+        <div class="chip">LOAD 72%</div>
+      </div>
+    </header>
+
+    <main class="workspace page-view active-view" id="view-dashboard">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Command Center</div>
+            <div class="panel-actions">
+              <button class="icon-btn" title="ย่อ">-</button>
+              <button class="icon-btn" title="รีเฟรช">R</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="stat-grid">
+              <div class="stat good"><span>งานที่เสร็จวันนี้</span><strong id="doneCount">12</strong></div>
+              <div class="stat warn"><span>รอตัดสินใจ</span><strong>4</strong></div>
+              <div class="stat"><span>AI Agents</span><strong id="agentCount">5</strong></div>
+              <div class="stat hot"><span>Priority</span><strong>สูง</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">AI Agents</div>
+            <div class="panel-actions">
+              <button class="icon-btn" id="focusFirst" title="เลือกตัวแรก">1</button>
+              <button class="icon-btn" id="clearFocus" title="ล้างการเลือก">X</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="agent-list" id="agentList"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Create Agent</div>
+          </div>
+          <div class="panel-body">
+            <form class="form-grid" id="agentForm">
+              <label>ชื่อ AI
+                <input class="field" id="agentName" value="Nong Planner" maxlength="28">
+              </label>
+              <label>หน้าที่
+                <select class="field" id="agentRole">
+                  <option>วางแผนงาน</option>
+                  <option>เขียนคอนเทนต์</option>
+                  <option>วิเคราะห์ข้อมูล</option>
+                  <option>ตอบลูกค้า</option>
+                  <option>ตรวจคุณภาพ</option>
+                  <option>สร้างภาพ/วิดีโอ</option>
+                </select>
+              </label>
+              <button class="btn primary" type="submit">เพิ่มเข้าทีม</button>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel room" aria-label="ห้องทำงาน AI">
+        <div class="panel-head">
+          <div class="panel-title">Pixel AI Office</div>
+          <div class="panel-actions">
+            <button class="icon-btn" title="มุมมองห้อง">O</button>
+            <button class="icon-btn" title="โหมดโฟกัส">F</button>
+          </div>
+        </div>
+
+        <div class="pixel-room">
+          <div class="office-floor"></div>
+          <div class="wall-light" aria-hidden="true"></div>
+          <div class="neon-line"></div>
+          <div class="room-label">
+            <strong>AI LIFE OFFICE</strong>
+            <span>เลือกสมาชิก AI แล้วคุยหรือสั่งงาน เหมือนจัดทีมในเกมจำลองชีวิต</span>
+          </div>
+          <div class="speech-bubble" id="speechBubble">เลือกตัวละคร หรือพิมพ์คำสั่งให้ทีม AI เริ่มทำงานได้เลย</div>
+          <div class="pixel-sign">PIXEL<br>AI LAB</div>
+          <img class="sprite asset-window" src="assets/office/window.png" alt="">
+          <img class="sprite asset-workstation" src="assets/office/workstation.png" alt="">
+          <img class="sprite asset-shelf" src="assets/office/shelf.png" alt="">
+          <img class="sprite asset-whiteboard" src="assets/office/whiteboard.png" alt="">
+          <img class="sprite asset-board" src="assets/office/small_monitor.png" alt="">
+          <img class="sprite asset-clock" src="assets/office/clock.png" alt="">
+          <img class="sprite asset-books" src="assets/office/books.png" alt="">
+          <img class="sprite asset-notice" src="assets/office/notice.png" alt="">
+          <img class="sprite asset-cabinet-left" src="assets/office/cabinet_left.png" alt="">
+          <img class="sprite asset-wardrobe" src="assets/office/wardrobe.png" alt="">
+          <img class="sprite asset-sofa" src="assets/office/sofa.png" alt="">
+          <img class="sprite asset-rug" src="assets/office/rug.png" alt="">
+          <img class="sprite asset-desk-main" src="assets/office/desk.png" alt="">
+          <img class="sprite asset-desk-two" src="assets/office/desk.png" alt="">
+          <img class="sprite asset-monitor" src="assets/office/small_monitor.png" alt="">
+          <img class="sprite asset-plant-left" src="assets/office/plant_left.png" alt="">
+          <img class="sprite asset-plant-mid" src="assets/office/plant_mid.png" alt="">
+          <img class="sprite asset-sideboard" src="assets/office/sideboard.png" alt="">
+          <div class="agent-wrap agent-mali" data-agent="Mali" title="Mali"><img class="sprite agent-sprite" src="assets/office/agent_mali.png" alt=""><small>Mali</small></div>
+          <div class="agent-wrap agent-jing" data-agent="Jing" title="Jing"><img class="sprite agent-sprite" src="assets/office/agent_jing.png" alt=""><small>Jing</small></div>
+          <div class="agent-wrap agent-krit" data-agent="Krit" title="Krit"><img class="sprite agent-sprite" src="assets/office/agent_krit.png" alt=""><small>Krit</small></div>
+          <div class="agent-wrap agent-beam" data-agent="Beam" title="Beam"><img class="sprite agent-sprite" src="assets/office/agent_beam.png" alt=""><small>Beam</small></div>
+          <div class="agent-wrap agent-qa" data-agent="QA" title="QA"><img class="sprite agent-sprite" src="assets/office/agent_qa.png" alt=""><small>QA</small></div>
+          <div class="life-hud">
+            <div class="portrait" id="portrait">AI</div>
+            <div>
+              <div class="life-name" id="activeLifeName">ทีม AI พร้อมทำงาน</div>
+              <div class="needs">
+                <div class="need"><span>Energy</span><span class="need-bar"><i id="needEnergy" style="--w: 86%"></i></span></div>
+                <div class="need"><span>Focus</span><span class="need-bar"><i id="needFocus" style="--w: 74%"></i></span></div>
+                <div class="need"><span>Social</span><span class="need-bar"><i id="needSocial" style="--w: 68%"></i></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="quick-actions" aria-label="คำสั่งเร็ว">
+            <button class="quick-action" data-command="ประชุมทีม 10 นาทีแล้วสรุปงานให้หน่อย">ประชุมทีม</button>
+            <button class="quick-action" data-command="ช่วยคิดแผนงานวันนี้และแบ่งหน้าที่ให้แต่ละ AI">แบ่งงานวันนี้</button>
+            <button class="quick-action" data-command="ช่วยตอบลูกค้าแบบสุภาพและปิดการขายให้นุ่มนวล">ตอบลูกค้า</button>
+            <button class="quick-action" data-command="ตรวจงานทั้งหมดและบอกจุดที่ควรแก้">ตรวจคุณภาพ</button>
+          </div>
+        </div>
+
+        <div class="command-strip">
+          <select class="field" id="targetAgent">
+            <option value="TEAM">คุยกับทั้งทีม</option>
+            <option value="Mali">Mali - วางแผน</option>
+            <option value="Jing">Jing - คอนเทนต์</option>
+            <option value="Krit">Krit - วิเคราะห์</option>
+            <option value="Beam">Beam - ลูกค้า</option>
+            <option value="QA">QA - ตรวจงาน</option>
+          </select>
+          <input class="field" id="commandInput" placeholder="สั่งงานทีม AI เช่น ทำแผนคอนเทนต์ 7 วันสำหรับสินค้าใหม่">
+          <button class="btn" id="sendCommand">ส่งคำสั่ง</button>
+          <button class="btn primary" id="runSprint">เริ่ม Sprint</button>
+        </div>
+      </section>
+
+      <section class="stack right-stack">
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Task Board</div>
+            <div class="panel-actions">
+              <button class="icon-btn" id="boostTasks" title="เร่งความคืบหน้า">+</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="task-list" id="taskList">
+              <div class="task">
+                <div class="task-top">
+                  <div><div class="task-title">สรุปโจทย์และแตกงาน</div><div class="task-owner">Owner: Mali</div></div>
+                  <span class="tag">PLAN</span>
+                </div>
+                <div class="bar"><i style="--w: 88%"></i></div>
+              </div>
+              <div class="task">
+                <div class="task-top">
+                  <div><div class="task-title">เขียนโพสต์โซเชียล 5 แบบ</div><div class="task-owner">Owner: Jing</div></div>
+                  <span class="tag">WRITE</span>
+                </div>
+                <div class="bar"><i style="--w: 64%"></i></div>
+              </div>
+              <div class="task">
+                <div class="task-top">
+                  <div><div class="task-title">วิเคราะห์ผลลัพธ์และงบ</div><div class="task-owner">Owner: Krit</div></div>
+                  <span class="tag">DATA</span>
+                </div>
+                <div class="bar"><i style="--w: 42%"></i></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Team Chat</div>
+          </div>
+          <div class="panel-body">
+            <div class="chat" id="chat">
+              <div class="msg"><strong>MALI</strong><p>รับโจทย์แล้ว กำลังแบ่งงานเป็นรอบสั้น ๆ ให้แต่ละคนทำต่อได้ทันที</p></div>
+              <div class="msg"><strong>JING</strong><p>เตรียมโทนข้อความไว้ 3 แนว: มืออาชีพ, เป็นกันเอง, ขายตรงแบบนุ่ม</p></div>
+              <div class="msg"><strong>QA</strong><p>ตรวจความสอดคล้องของข้อความกับเป้าหมายก่อนส่งออก</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">System Status</div>
+          </div>
+          <div class="panel-body">
+            <div class="mini-table">
+              <div class="row"><span>Memory</span><strong>84%</strong></div>
+              <div class="row"><span>Knowledge Base</span><strong class="up">SYNCED</strong></div>
+              <div class="row"><span>Automation Queue</span><strong>9 jobs</strong></div>
+              <div class="row"><span>Review Risk</span><strong class="down">2 flags</strong></div>
+              <div class="row"><span>Last Update</span><strong id="clock">--:--:--</strong></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <main class="subpage page-view" id="view-agents">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Agent Builder</div></div>
+          <div class="panel-body">
+            <form class="form-grid" id="agentPageForm">
+              <label>AI name
+                <input class="field" id="agentPageName" value="Nong Research" maxlength="28">
+              </label>
+              <label>Role
+                <select class="field" id="agentPageRole">
+                  <option>Researcher</option>
+                  <option>Content Planner</option>
+                  <option>Customer Reply</option>
+                  <option>Data Analyst</option>
+                  <option>QA Reviewer</option>
+                </select>
+              </label>
+              <label>Personality
+                <input class="field" id="agentPageTone" value="ละเอียด สุภาพ ทำงานไว">
+              </label>
+              <button class="btn primary" type="submit">Create agent</button>
+            </form>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Local Workspace</div></div>
+          <div class="panel-body form-grid">
+            <button class="btn primary" id="pickFolder" type="button">เลือกโฟลเดอร์ในคอม</button>
+            <button class="btn primary" id="createWorkspaceFolders" type="button">สร้างโฟลเดอร์งานอัตโนมัติ</button>
+            <button class="btn" id="scanWorkspace" type="button">สแกนไฟล์ให้ AI ใช้</button>
+            <button class="btn" id="saveSession" type="button">บันทึกบันทึกงานตามลำดับโฟลเดอร์</button>
+            <div class="mini-card"><strong id="folderName">ยังไม่ได้เลือกโฟลเดอร์</strong><span>เบราว์เซอร์จะขอสิทธิ์ก่อนอ่าน/เขียนไฟล์ในเครื่อง</span></div>
+            <div class="mini-card"><strong id="workspaceStructureStatus">ยังไม่ได้สร้างโครงสร้างงาน</strong><span>ระบบจะสร้างโฟลเดอร์แยกตามลำดับความสำคัญและบทบาทของ AI</span></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Real AI Engine</div></div>
+          <div class="panel-body form-grid">
+            <label>OpenAI API key
+              <input class="field" id="apiKeyInput" type="password" placeholder="sk-... เก็บใน browser เครื่องนี้เท่านั้น">
+            </label>
+            <label>Model
+              <select class="field" id="modelSelect">
+                <option value="gpt-5-mini">gpt-5-mini</option>
+                <option value="gpt-5">gpt-5</option>
+                <option value="gpt-4.1">gpt-4.1</option>
+              </select>
+            </label>
+            <label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:8px">
+              <input id="realAiToggle" type="checkbox"> เปิด Real AI
+            </label>
+            <label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:8px">
+              <input id="webSearchToggle" type="checkbox"> ให้ AI ค้นเว็บได้
+            </label>
+            <button class="btn primary" id="saveAiSettings" type="button">บันทึกค่า AI</button>
+            <div class="mini-card"><strong id="aiEngineStatus">Rule mode</strong><span>ถ้าไม่ใส่ key ระบบจะใช้คำตอบจำลองในหน้า</span></div>
+          </div>
+        </article>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-head"><div class="panel-title">Agent Roster</div></div>
+        <div class="panel-body">
+          <div class="card-list" id="agentRoster"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="subpage page-view" id="view-projects">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Project Command</div></div>
+          <div class="panel-body form-grid">
+            <label>Project brief
+              <textarea class="field" id="projectBrief" rows="6">ทำแผนงาน AI สำหรับทีมการตลาดไร่ทิพย์ แบ่งหน้าที่และไฟล์ที่ต้องสร้าง</textarea>
+            </label>
+            <div class="tool-grid">
+              <button class="btn primary" id="planProject" type="button">แตกงาน</button>
+              <button class="btn" id="saveProject" type="button">บันทึกโปรเจกต์</button>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Folder Files</div></div>
+          <div class="panel-body">
+            <div class="workspace-files" id="folderFiles"><div class="file-row"><span>เลือกโฟลเดอร์ก่อน</span><small>waiting</small></div></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Save Priority Map</div></div>
+          <div class="panel-body">
+            <div class="folder-map" id="folderMap"></div>
+          </div>
+        </article>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-head"><div class="panel-title">Project Output</div></div>
+        <div class="panel-body">
+          <div class="output-box" id="projectOutput">ผลลัพธ์การแตกงานจะแสดงตรงนี้</div>
+        </div>
+      </section>
+    </main>
+
+    <main class="subpage page-view" id="view-knowledge">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Knowledge Note</div></div>
+          <div class="panel-body form-grid">
+            <label>เพิ่มความรู้ให้ทีม AI
+              <textarea class="field" id="knowledgeInput" rows="8">ข้อมูลสินค้า กลุ่มลูกค้า ราคา ช่องทางขาย หรือกติกาการทำงาน</textarea>
+            </label>
+            <button class="btn primary" id="addKnowledge" type="button">เพิ่มเข้า memory</button>
+          </div>
+        </article>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-head"><div class="panel-title">Team Memory</div></div>
+        <div class="panel-body">
+          <div class="card-list" id="knowledgeList"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="subpage page-view" id="view-automation">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Create Automation</div></div>
+          <div class="panel-body form-grid">
+            <label>งานอัตโนมัติ
+              <input class="field" id="automationName" value="สรุปรายงานงานทุกเย็น">
+            </label>
+            <label>เวลา/เงื่อนไข
+              <input class="field" id="automationRule" value="ทุกวัน 18:00">
+            </label>
+            <button class="btn primary" id="addAutomation" type="button">เพิ่มคิวงาน</button>
+          </div>
+        </article>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-head"><div class="panel-title">Automation Queue</div></div>
+        <div class="panel-body">
+          <div class="card-list" id="automationList"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="subpage page-view" id="view-analytics">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title">Run Analysis</div></div>
+          <div class="panel-body form-grid">
+            <button class="btn primary" id="refreshAnalytics" type="button">อัปเดตตัวเลข</button>
+            <button class="btn" id="exportReport" type="button">บันทึกรายงาน</button>
+          </div>
+        </article>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-head"><div class="panel-title">Analytics Summary</div></div>
+        <div class="panel-body">
+          <div class="stat-grid">
+            <div class="stat good"><span>Agents</span><strong id="metricAgents">5</strong></div>
+            <div class="stat warn"><span>Tasks</span><strong id="metricTasks">18</strong></div>
+            <div class="stat"><span>Memory notes</span><strong id="metricKnowledge">0</strong></div>
+            <div class="stat hot"><span>Automations</span><strong id="metricAutomations">0</strong></div>
+          </div>
+          <div class="output-box" id="analyticsOutput" style="margin-top:12px">พร้อมวิเคราะห์สถานะทีม</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <strong>DAY 150</strong>
+      <span id="footerClock">00:00:00</span>
+      <span>TEAM MODE: ACTIVE</span>
+      <span>WORKSPACE: LOCAL HTML</span>
+    </footer>
+  </div>
+
+  <script>
+    const agents = [
+      { name: "Mali", role: "Project Manager", color: "#5be7ff", status: "READY" },
+      { name: "Jing", role: "Content Writer", color: "#ff6ec7", status: "WRITING" },
+      { name: "Krit", role: "Data Analyst", color: "#4ef0a8", status: "SCAN" },
+      { name: "Beam", role: "Customer Support", color: "#ffd166", status: "CHAT" },
+      { name: "QA", role: "Quality Checker", color: "#d4f1ff", status: "CHECK" }
+    ];
+
+    const agentList = document.getElementById("agentList");
+    const agentCount = document.getElementById("agentCount");
+    const chat = document.getElementById("chat");
+    const commandInput = document.getElementById("commandInput");
+    const doneCount = document.getElementById("doneCount");
+    const targetAgent = document.getElementById("targetAgent");
+    const speechBubble = document.getElementById("speechBubble");
+    const activeLifeName = document.getElementById("activeLifeName");
+    const portrait = document.getElementById("portrait");
+    const needEnergy = document.getElementById("needEnergy");
+    const needFocus = document.getElementById("needFocus");
+    const needSocial = document.getElementById("needSocial");
+    let activeAgent = "TEAM";
+    let workspaceHandle = null;
+    let workspaceContext = "";
+    const knowledgeMemory = JSON.parse(localStorage.getItem("aiWorkroomKnowledge") || "[]");
+    const automations = JSON.parse(localStorage.getItem("aiWorkroomAutomations") || "[]");
+    const sessionLog = [];
+    const aiSettings = JSON.parse(localStorage.getItem("aiWorkroomSettings") || "{}");
+    const workspaceStructure = [
+      { key: "inbox", order: "01", path: ["01_Inbox_รับโจทย์"], label: "รับโจทย์/ข้อมูลดิบ", owner: "Mali", use: "brief, raw note, reference" },
+      { key: "plan", order: "02", path: ["02_Plan_แผนงาน", "Mali_Project_Manager"], label: "แผนงาน/แตกงาน", owner: "Mali", use: "project plan, sprint, checklist" },
+      { key: "content", order: "03", path: ["03_Content_เนื้อหา", "Jing_Content_Writer"], label: "คอนเทนต์/แคปชั่น", owner: "Jing", use: "caption, carousel, video script" },
+      { key: "data", order: "04", path: ["04_Data_ข้อมูล", "Krit_Data_Analyst"], label: "ข้อมูล/วิเคราะห์", owner: "Krit", use: "research, data, source" },
+      { key: "customer", order: "05", path: ["05_Customer_ลูกค้า", "Beam_Customer_Support"], label: "ตอบลูกค้า/ขาย", owner: "Beam", use: "reply, FAQ, lead note" },
+      { key: "qa", order: "06", path: ["06_QA_ตรวจงาน", "QA_Quality_Checker"], label: "ตรวจงาน/อนุมัติ", owner: "QA", use: "review, risk, approval" },
+      { key: "delivery", order: "07", path: ["07_Delivery_ส่งมอบ"], label: "ไฟล์ส่งมอบ", owner: "TEAM", use: "final, report, export" },
+      { key: "archive", order: "99", path: ["99_Archive_เก็บย้อนหลัง"], label: "เก็บย้อนหลัง", owner: "TEAM", use: "old version, session log" }
+    ];
+
+    function initials(name) {
+      return name.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function renderAgents(activeName = "") {
+      agentList.innerHTML = agents.map(agent => `
+        <button class="agent-card ${agent.name === activeName ? "active" : ""}" data-name="${agent.name}">
+          <span class="avatar" style="color:${agent.color}">${escapeHTML(initials(agent.name))}</span>
+          <span>
+            <span class="agent-name">${escapeHTML(agent.name)}</span>
+            <span class="agent-role">${escapeHTML(agent.role)}</span>
+          </span>
+          <span class="status-pill">${escapeHTML(agent.status)}</span>
+        </button>
+      `).join("");
+      agentCount.textContent = agents.length;
+      renderAgentRoster();
+      updateMetrics();
+    }
+
+    function setActiveAgent(name) {
+      activeAgent = name || "TEAM";
+      renderAgents(activeAgent === "TEAM" ? "" : activeAgent);
+      document.querySelectorAll(".agent-wrap").forEach(sprite => {
+        sprite.classList.toggle("active-agent", sprite.dataset.agent === activeAgent);
+      });
+      targetAgent.value = [...targetAgent.options].some(option => option.value === activeAgent) ? activeAgent : "TEAM";
+
+      const agent = agents.find(item => item.name === activeAgent);
+      if (agent) {
+        activeLifeName.textContent = `${agent.name} | ${agent.role}`;
+        portrait.textContent = initials(agent.name);
+        speechBubble.textContent = `${agent.name}: พร้อมรับคำสั่งในหน้าที่ ${agent.role}`;
+        needEnergy.style.setProperty("--w", `${72 + (agent.name.length % 4) * 6}%`);
+        needFocus.style.setProperty("--w", `${64 + (agent.role.length % 5) * 6}%`);
+        needSocial.style.setProperty("--w", `${58 + (agent.status.length % 4) * 7}%`);
+      } else {
+        activeLifeName.textContent = "ทั้งทีม AI | Team Mode";
+        portrait.textContent = "ALL";
+        speechBubble.textContent = "ทีม AI พร้อมคุยและรับคำสั่งรวม";
+        needEnergy.style.setProperty("--w", "86%");
+        needFocus.style.setProperty("--w", "78%");
+        needSocial.style.setProperty("--w", "82%");
+      }
+    }
+
+    function addMessage(name, text) {
+      const msg = document.createElement("div");
+      msg.className = "msg";
+      msg.innerHTML = `<strong>${escapeHTML(name.toUpperCase())}</strong><p>${escapeHTML(text)}</p>`;
+      chat.appendChild(msg);
+      chat.scrollTop = chat.scrollHeight;
+      sessionLog.push({ time: new Date().toISOString(), name, text });
+    }
+
+    function renderAgentRoster() {
+      const roster = document.getElementById("agentRoster");
+      if (!roster) return;
+      roster.innerHTML = agents.map(agent => {
+        const target = classifyWorkspaceTarget({ target: agent.name, command: agent.role });
+        return `
+        <div class="mini-card">
+          <strong>${escapeHTML(agent.name)} - ${escapeHTML(agent.role)}</strong>
+          <p>Status: ${escapeHTML(agent.status)} | Folder: ${escapeHTML(target.path.join("/"))}</p>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function renderKnowledge() {
+      const list = document.getElementById("knowledgeList");
+      if (!list) return;
+      list.innerHTML = knowledgeMemory.length
+        ? knowledgeMemory.map((item, index) => `<div class="mini-card"><strong>Memory ${index + 1}</strong><p>${escapeHTML(item)}</p></div>`).join("")
+        : `<div class="mini-card"><strong>No memory yet</strong><p>เพิ่มข้อมูลสินค้า ลูกค้า หรือวิธีทำงานให้ทีม AI ได้จากช่องซ้าย</p></div>`;
+      localStorage.setItem("aiWorkroomKnowledge", JSON.stringify(knowledgeMemory));
+      updateMetrics();
+    }
+
+    function renderAutomations() {
+      const list = document.getElementById("automationList");
+      if (!list) return;
+      list.innerHTML = automations.length
+        ? automations.map((item, index) => `<div class="mini-card"><strong>${index + 1}. ${escapeHTML(item.name)}</strong><p>${escapeHTML(item.rule)} | ${escapeHTML(item.status)}</p></div>`).join("")
+        : `<div class="mini-card"><strong>No automation</strong><p>เพิ่มคิวงานเพื่อให้ทีม AI จำงานที่ต้องทำซ้ำ</p></div>`;
+      localStorage.setItem("aiWorkroomAutomations", JSON.stringify(automations));
+      updateMetrics();
+    }
+
+    function renderFolderMap() {
+      const map = document.getElementById("folderMap");
+      if (!map) return;
+      map.innerHTML = workspaceStructure.map(item => `
+        <div class="folder-step">
+          <b>${escapeHTML(item.order)}</b>
+          <div>
+            <strong>${escapeHTML(item.label)}</strong>
+            <span>Owner: ${escapeHTML(item.owner)} | ใช้กับ ${escapeHTML(item.use)}</span>
+          </div>
+          <code>${escapeHTML(item.path.join("/"))}</code>
+        </div>
+      `).join("");
+    }
+
+    function safeFileName(value, fallback = "ai-output") {
+      const cleaned = String(value || fallback)
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 80);
+      return cleaned || fallback;
+    }
+
+    function getStructureByKey(key) {
+      return workspaceStructure.find(item => item.key === key) || workspaceStructure[1];
+    }
+
+    function classifyWorkspaceTarget({ target = "", command = "", fileName = "" } = {}) {
+      const text = `${target} ${command} ${fileName}`.toLowerCase();
+      if (/qa|review|ตรวจ|อนุมัติ|risk|check/.test(text)) return getStructureByKey("qa");
+      if (/beam|customer|reply|faq|ลูกค้า|ตอบ|ขาย|lead/.test(text)) return getStructureByKey("customer");
+      if (/krit|data|analytic|report|ข้อมูล|ตัวเลข|วิเคราะห์|source/.test(text)) return getStructureByKey("data");
+      if (/jing|content|caption|carousel|video|script|post|คอนเทนต์|แคปชั่น|โพสต์|วิดีโอ|สคริปต์/.test(text)) return getStructureByKey("content");
+      if (/final|delivery|export|ส่งมอบ|รายงาน/.test(text)) return getStructureByKey("delivery");
+      if (/log|archive|ย้อนหลัง|session/.test(text)) return getStructureByKey("archive");
+      if (/brief|โจทย์|raw|reference|ข้อมูลดิบ/.test(text)) return getStructureByKey("inbox");
+      return getStructureByKey("plan");
+    }
+
+    async function getDirectoryByPath(rootHandle, pathParts, create = true) {
+      let current = rootHandle;
+      for (const part of pathParts) {
+        current = await current.getDirectoryHandle(part, { create });
+      }
+      return current;
+    }
+
+    async function ensureWorkspaceStructure() {
+      if (!workspaceHandle) {
+        addMessage("SYSTEM", "เลือกโฟลเดอร์หลักก่อน แล้วระบบจะสร้างโครงสร้างงานให้");
+        return false;
+      }
+      for (const item of workspaceStructure) {
+        await getDirectoryByPath(workspaceHandle, item.path, true);
+      }
+      const indexText = [
+        "# AI Workroom Folder Index",
+        "",
+        "ระบบบันทึกไฟล์ตามลำดับความสำคัญของงาน",
+        "",
+        ...workspaceStructure.map(item => `- ${item.order} ${item.label}: ${item.path.join("/")} | Owner: ${item.owner} | ใช้กับ ${item.use}`),
+        "",
+        `อัปเดตล่าสุด: ${new Date().toLocaleString("th-TH", { hour12: false })}`
+      ].join("\n");
+      await writeFileToPath(["01_Inbox_รับโจทย์"], "00-workspace-index.md", indexText, false);
+      const status = document.getElementById("workspaceStructureStatus");
+      if (status) status.textContent = "สร้างโครงสร้างโฟลเดอร์งานแล้ว";
+      await refreshFolderFiles();
+      addMessage("SYSTEM", "สร้างโฟลเดอร์งานอัตโนมัติตามลำดับความสำคัญเรียบร้อยแล้ว");
+      return true;
+    }
+
+    function updateMetrics() {
+      const set = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+      set("metricAgents", agents.length);
+      set("metricTasks", document.querySelectorAll("#taskList .task").length);
+      set("metricKnowledge", knowledgeMemory.length);
+      set("metricAutomations", automations.length);
+    }
+
+    function buildReply(target, command) {
+      const lower = command.toLowerCase();
+      const memoryHint = knowledgeMemory.length ? ` ฉันจะใช้ memory ${knowledgeMemory.length} รายการประกอบด้วย` : "";
+      const replies = {
+        Mali: `ฉันจะแตกโจทย์เป็นเป้าหมาย งานย่อย เจ้าของงาน และเวลาส่งมอบให้ทันที${memoryHint}`,
+        Jing: `ฉันจะร่างข้อความ 3 โทน พร้อม headline, caption และ CTA ให้เลือกใช้${memoryHint}`,
+        Krit: `ฉันจะดูตัวเลข เปรียบเทียบความคุ้มค่า และสรุปสิ่งที่ควรตัดสินใจ${memoryHint}`,
+        Beam: `ฉันจะเตรียมคำตอบลูกค้าแบบสุภาพ ชัดเจน และพาไปขั้นตอนถัดไป${memoryHint}`,
+        QA: `ฉันจะตรวจความครบ ความเสี่ยง และจุดที่ต้องแก้ก่อนส่งงานจริง${memoryHint}`
+      };
+
+      if (target === "TEAM") {
+        if (lower.includes("ประชุม")) return "เริ่มประชุมทีม: Mali สรุปเป้าหมาย, Jing เตรียมข้อความ, Krit เช็กข้อมูล, Beam ดูลูกค้า, QA ตรวจท้ายงาน";
+        if (lower.includes("ลูกค้า")) return "Beam จะนำบทสนทนา, Jing ช่วยปรับน้ำเสียง, QA ตรวจคำตอบก่อนส่ง";
+        if (lower.includes("แผน") || lower.includes("แบ่ง")) return "Mali จะสร้างแผนงานและแจกงานให้ทุกคน พร้อมอัปเดต Task Board";
+        if (lower.includes("ตรวจ")) return "QA จะเปิดรอบตรวจคุณภาพและแจ้งจุดแก้แบบเป็นรายการ";
+        return "รับคำสั่งแล้ว ทีม AI จะแบ่งงานตามบทบาทและรายงานผลในช่องแชต";
+      }
+
+      return replies[target] || "รับคำสั่งแล้ว ฉันจะเริ่มทำงานนี้ให้";
+    }
+
+    function teamFollowUps(command) {
+      return [
+        ["Mali", "ฉันจะตั้งเป้าหมายและแตกงานเป็นลำดับก่อนหลัง"],
+        ["Jing", "ฉันจะเตรียมข้อความหรือเอกสารที่ต้องใช้ในงานนี้"],
+        ["Krit", "ฉันจะเช็กข้อมูล ตัวเลข และความเสี่ยงที่ต้องรู้"],
+        ["Beam", "ฉันจะเตรียมคำตอบสำหรับลูกค้าหรือคนที่เกี่ยวข้อง"],
+        ["QA", "ฉันจะตรวจความครบก่อนบันทึกหรือส่งออก"]
+      ];
+    }
+
+    function buildProjectPlan(brief) {
+      const ownerMap = ["Mali", "Jing", "Krit", "Beam", "QA"];
+      const tasks = [
+        "สรุปเป้าหมายและผลลัพธ์ที่ต้องส่ง",
+        "แตกงานเป็น checklist พร้อมลำดับเวลา",
+        "สร้างข้อความ/เอกสาร/ไฟล์ที่ต้องใช้",
+        "ตรวจข้อมูลและความถูกต้อง",
+        "สรุปงานพร้อมขั้นตอนถัดไป"
+      ];
+      return [
+        `PROJECT BRIEF: ${brief}`,
+        "",
+        "AI TEAM PLAN",
+        ...tasks.map((task, index) => `${index + 1}. ${task} | Owner: ${ownerMap[index]} | Status: READY`),
+        "",
+        "FILES TO CREATE",
+        "- 01_Inbox_รับโจทย์/project-brief.md",
+        "- 02_Plan_แผนงาน/Mali_Project_Manager/ai-project-plan.md",
+        "- 03_Content_เนื้อหา/Jing_Content_Writer/content-draft.md",
+        "- 04_Data_ข้อมูล/Krit_Data_Analyst/research-notes.md",
+        "- 05_Customer_ลูกค้า/Beam_Customer_Support/customer-replies.md",
+        "- 06_QA_ตรวจงาน/QA_Quality_Checker/qa-checklist.md",
+        "- 07_Delivery_ส่งมอบ/ai-output-summary.md"
+      ].join("\n");
+    }
+
+    function getAiSettings() {
+      return {
+        apiKey: document.getElementById("apiKeyInput")?.value.trim() || "",
+        model: document.getElementById("modelSelect")?.value || "gpt-5-mini",
+        realAi: Boolean(document.getElementById("realAiToggle")?.checked),
+        webSearch: Boolean(document.getElementById("webSearchToggle")?.checked)
+      };
+    }
+
+    function applyAiSettings() {
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const modelSelect = document.getElementById("modelSelect");
+      const realAiToggle = document.getElementById("realAiToggle");
+      const webSearchToggle = document.getElementById("webSearchToggle");
+      if (!apiKeyInput) return;
+      apiKeyInput.value = aiSettings.apiKey || "";
+      modelSelect.value = aiSettings.model || "gpt-5-mini";
+      realAiToggle.checked = Boolean(aiSettings.realAi);
+      webSearchToggle.checked = Boolean(aiSettings.webSearch);
+      updateAiStatus();
+    }
+
+    function updateAiStatus(message = "") {
+      const status = document.getElementById("aiEngineStatus");
+      if (!status) return;
+      const settings = getAiSettings();
+      if (!settings.realAi) {
+        status.textContent = message || "Rule mode";
+      } else if (!settings.apiKey) {
+        status.textContent = "Real AI ต้องใส่ API key ก่อน";
+      } else {
+        status.textContent = message || `Real AI: ${settings.model}${settings.webSearch ? " + web search" : ""}`;
+      }
+    }
+
+    function makeSystemPrompt(target) {
+      const agent = agents.find(item => item.name === target);
+      return [
+        "คุณคือทีม AI ในแอป AI Workroom ของผู้ใช้ ตอบภาษาไทย กระชับ ชัดเจน และลงมือทำเป็นขั้นตอน",
+        "ถ้าผู้ใช้สั่งให้ทำงาน ให้ส่งผลลัพธ์พร้อมขั้นตอนถัดไป ไม่ใช่แค่บอกวิธีทำ",
+        "ถ้ามีข้อมูลไม่พอ ให้ระบุสมมติฐานแล้วทำฉบับร่างให้ก่อน",
+        agent ? `ตอนนี้ตอบในบทบาท ${agent.name}: ${agent.role}` : "ตอนนี้ตอบในบทบาททีม AI ทั้งทีม แบ่งมุมมองตามหน้าที่ได้",
+        knowledgeMemory.length ? `Team memory:\n${knowledgeMemory.slice(0, 8).map((item, i) => `${i + 1}. ${item}`).join("\n")}` : "Team memory: ยังไม่มี",
+        workspaceContext ? `Workspace context:\n${workspaceContext.slice(0, 12000)}` : "Workspace context: ยังไม่ได้สแกนไฟล์",
+        "ห้ามเปิดเผย API key หรือข้อมูลลับ ถ้าจะเขียนไฟล์ให้ใส่หัวข้อ FILE_OUTPUT ที่ผู้ใช้สามารถบันทึกได้"
+      ].join("\n\n");
+    }
+
+    function extractResponseText(data) {
+      if (data.output_text) return data.output_text;
+      const parts = [];
+      (data.output || []).forEach(item => {
+        (item.content || []).forEach(content => {
+          if (content.text) parts.push(content.text);
+          if (content.type === "output_text" && content.text) parts.push(content.text);
+        });
+      });
+      return parts.join("\n").trim() || "AI ตอบกลับมาแต่ไม่มีข้อความ output";
+    }
+
+    async function askRealAi(target, command) {
+      const settings = getAiSettings();
+      if (!settings.realAi || !settings.apiKey) return null;
+      updateAiStatus("AI กำลังคิดและทำงาน...");
+      const tools = settings.webSearch ? [{ type: "web_search" }] : [];
+      const payload = {
+        model: settings.model,
+        input: [
+          { role: "system", content: makeSystemPrompt(target) },
+          { role: "user", content: command }
+        ],
+        tools,
+        tool_choice: "auto"
+      };
+      const response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${settings.apiKey}`
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText.slice(0, 280));
+      }
+      const data = await response.json();
+      updateAiStatus("Real AI ตอบแล้ว");
+      return extractResponseText(data);
+    }
+
+    async function scanWorkspaceForContext() {
+      if (!workspaceHandle) {
+        addMessage("SYSTEM", "เลือกโฟลเดอร์ก่อน แล้วค่อยสแกนไฟล์ให้ AI ใช้");
+        return;
+      }
+      const allowed = [".txt", ".md", ".csv", ".json", ".html", ".css", ".js"];
+      const chunks = [];
+      let count = 0;
+      for await (const [name, handle] of workspaceHandle.entries()) {
+        if (handle.kind !== "file") continue;
+        const lower = name.toLowerCase();
+        if (!allowed.some(ext => lower.endsWith(ext))) continue;
+        const file = await handle.getFile();
+        const text = await file.text();
+        chunks.push(`--- ${name} ---\n${text.slice(0, 2500)}`);
+        count += 1;
+        if (count >= 8) break;
+      }
+      workspaceContext = chunks.join("\n\n");
+      addMessage("SYSTEM", workspaceContext ? `สแกนไฟล์ ${count} ไฟล์ให้ AI ใช้เป็นบริบทแล้ว` : "ไม่พบไฟล์ข้อความที่อ่านได้ในโฟลเดอร์นี้");
+    }
+
+    agentList.addEventListener("click", event => {
+      const card = event.target.closest(".agent-card");
+      if (!card) return;
+      setActiveAgent(card.dataset.name);
+      addMessage(card.dataset.name, "พร้อมรับงานใหม่ เลือกเป้าหมายและส่งคำสั่งมาได้เลย");
+    });
+
+    document.querySelectorAll(".agent-wrap").forEach(bot => {
+      bot.addEventListener("click", () => {
+        setActiveAgent(bot.dataset.agent);
+        addMessage(bot.dataset.agent, "กำลังโฟกัสที่งานของฉันในห้องกลาง");
+      });
+    });
+
+    document.getElementById("agentForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("agentName").value.trim() || "New Agent";
+      const role = document.getElementById("agentRole").value;
+      const colors = ["#5be7ff", "#ff6ec7", "#4ef0a8", "#ffd166", "#d4f1ff", "#c8ff6b"];
+      agents.push({ name, role, color: colors[agents.length % colors.length], status: "NEW" });
+      if (![...targetAgent.options].some(option => option.value === name)) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = `${name} - ${role}`;
+        targetAgent.appendChild(option);
+      }
+      setActiveAgent(name);
+      addMessage("SYSTEM", `เพิ่ม ${name} เข้าทีมในหน้าที่ ${role} แล้ว`);
+      event.target.reset();
+      document.getElementById("agentName").value = "Nong Planner";
+    });
+
+    document.getElementById("sendCommand").addEventListener("click", async () => {
+      const text = commandInput.value.trim();
+      if (!text) return;
+      const target = targetAgent.value || activeAgent || "TEAM";
+      const speaker = target === "TEAM" ? "TEAM" : target;
+      addMessage("YOU", `ถึง ${speaker}: ${text}`);
+      commandInput.value = "";
+      let reply = "";
+      try {
+        reply = await askRealAi(target, text);
+      } catch (error) {
+        reply = null;
+        addMessage("SYSTEM", `Real AI ใช้งานไม่สำเร็จ ใช้โหมดจำลองแทน: ${error.message}`);
+        updateAiStatus("Real AI error");
+      }
+      if (!reply) {
+        reply = buildReply(target, text);
+        if (target === "TEAM") {
+          teamFollowUps(text).forEach(([agentName, agentReply], index) => {
+            window.setTimeout(() => addMessage(agentName, agentReply), 180 * (index + 1));
+          });
+        }
+      }
+      addMessage(speaker, reply);
+      setActiveAgent(target);
+      speechBubble.textContent = `${speaker}: ${reply}`;
+      if (workspaceHandle && /บันทึก|สร้างไฟล์|save|file/i.test(text)) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        await saveTextToWorkspace(`ai-output-${stamp}.md`, `# AI Output\n\nOwner: ${speaker}\nCommand: ${text}\n\n${reply}`, {
+          target,
+          command: text
+        });
+      }
+    });
+
+    commandInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") document.getElementById("sendCommand").click();
+    });
+
+    document.getElementById("runSprint").addEventListener("click", () => {
+      addMessage("SYSTEM", "เริ่ม Sprint ใหม่: วางแผน 15 นาที, สร้างงาน 45 นาที, ตรวจทาน 15 นาที");
+      speechBubble.textContent = "SYSTEM: Sprint เริ่มแล้ว ทุกคนมีงานประจำรอบนี้";
+      doneCount.textContent = String(Number(doneCount.textContent) + 1);
+    });
+
+    document.querySelectorAll(".quick-action").forEach(button => {
+      button.addEventListener("click", () => {
+        commandInput.value = button.dataset.command;
+        document.getElementById("sendCommand").click();
+      });
+    });
+
+    targetAgent.addEventListener("change", () => {
+      setActiveAgent(targetAgent.value);
+    });
+
+    document.querySelectorAll(".tab").forEach(tabButton => {
+      tabButton.addEventListener("click", () => {
+        const view = tabButton.dataset.view;
+        document.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item === tabButton));
+        document.querySelectorAll(".page-view").forEach(page => {
+          page.classList.toggle("active-view", page.id === `view-${view}`);
+        });
+        if (view === "analytics") refreshAnalytics();
+      });
+    });
+
+    async function pickWorkspaceFolder() {
+      if (!window.showDirectoryPicker) {
+        document.getElementById("folderName").textContent = "เบราว์เซอร์นี้ยังไม่รองรับการเลือกโฟลเดอร์";
+        addMessage("SYSTEM", "ถ้าต้องการให้แอปอ่าน/เขียนโฟลเดอร์ในเครื่อง ให้เปิดด้วย Chrome หรือ Edge รุ่นใหม่");
+        return;
+      }
+      workspaceHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+      document.getElementById("folderName").textContent = workspaceHandle.name;
+      addMessage("SYSTEM", `เชื่อมโฟลเดอร์ ${workspaceHandle.name} แล้ว`);
+      await ensureWorkspaceStructure();
+      await refreshFolderFiles();
+    }
+
+    async function collectWorkspaceRows(directoryHandle, prefix = "", rows = []) {
+      for await (const [name, handle] of directoryHandle.entries()) {
+        const displayName = prefix ? `${prefix}/${name}` : name;
+        rows.push(`<div class="file-row"><span>${escapeHTML(displayName)}</span><small>${escapeHTML(handle.kind)}</small></div>`);
+        if (rows.length >= 40) return rows;
+        if (handle.kind === "directory" && rows.length < 40) {
+          await collectWorkspaceRows(handle, displayName, rows);
+        }
+        if (rows.length >= 40) return rows;
+      }
+      return rows;
+    }
+
+    async function refreshFolderFiles() {
+      const list = document.getElementById("folderFiles");
+      if (!list) return;
+      if (!workspaceHandle) {
+        list.innerHTML = `<div class="file-row"><span>เลือกโฟลเดอร์ก่อน</span><small>waiting</small></div>`;
+        return;
+      }
+      const rows = await collectWorkspaceRows(workspaceHandle);
+      list.innerHTML = rows.length ? rows.join("") : `<div class="file-row"><span>โฟลเดอร์ว่าง</span><small>empty</small></div>`;
+    }
+
+    async function writeFileToPath(pathParts, fileName, text, announce = true) {
+      const targetDir = await getDirectoryByPath(workspaceHandle, pathParts, true);
+      const fileHandle = await targetDir.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      if (announce) {
+        addMessage("SYSTEM", `บันทึกไฟล์ ${pathParts.join("/")}/${fileName} แล้ว`);
+      }
+      return true;
+    }
+
+    async function saveTextToWorkspace(fileName, text, options = {}) {
+      if (!workspaceHandle) {
+        addMessage("SYSTEM", "ยังไม่ได้เลือกโฟลเดอร์ กดเลือกโฟลเดอร์ในหน้า Agents ก่อน");
+        return false;
+      }
+      const target = options.structure || classifyWorkspaceTarget({
+        target: options.target || activeAgent,
+        command: options.command || "",
+        fileName
+      });
+      await getDirectoryByPath(workspaceHandle, target.path, true);
+      await writeFileToPath(target.path, fileName, text, false);
+      addMessage("SYSTEM", `บันทึกไฟล์ ${target.path.join("/")}/${fileName} ตามลำดับงานแล้ว`);
+      await refreshFolderFiles();
+      return true;
+    }
+
+    function renderNewTask(title, owner, tag = "AI") {
+      const task = document.createElement("div");
+      task.className = "task";
+      task.innerHTML = `
+        <div class="task-top">
+          <div><div class="task-title">${escapeHTML(title)}</div><div class="task-owner">Owner: ${escapeHTML(owner)}</div></div>
+          <span class="tag">${escapeHTML(tag)}</span>
+        </div>
+        <div class="bar"><i style="--w: 18%"></i></div>
+      `;
+      document.getElementById("taskList").prepend(task);
+      updateMetrics();
+    }
+
+    function refreshAnalytics() {
+      updateMetrics();
+      const output = document.getElementById("analyticsOutput");
+      if (!output) return;
+      output.textContent = [
+        "TEAM HEALTH",
+        `- Agents: ${agents.length}`,
+        `- Knowledge notes: ${knowledgeMemory.length}`,
+        `- Automations: ${automations.length}`,
+        `- Chat messages this session: ${sessionLog.length}`,
+        "",
+        "RECOMMENDATION",
+        agents.length < 6 ? "- เพิ่ม agent สำหรับค้นคว้าหรือทำภาพอีก 1 คน" : "- จำนวน agent พร้อมสำหรับงานหลายสาย",
+        knowledgeMemory.length === 0 ? "- เพิ่ม memory ของสินค้า/ลูกค้า เพื่อให้คำตอบแม่นขึ้น" : "- Memory พร้อมใช้ในการตอบคำสั่ง"
+      ].join("\n");
+    }
+
+    document.getElementById("pickFolder").addEventListener("click", () => {
+      pickWorkspaceFolder().catch(error => addMessage("SYSTEM", `เลือกโฟลเดอร์ไม่สำเร็จ: ${error.message}`));
+    });
+
+    document.getElementById("createWorkspaceFolders").addEventListener("click", () => {
+      ensureWorkspaceStructure().catch(error => addMessage("SYSTEM", `สร้างโครงสร้างโฟลเดอร์ไม่สำเร็จ: ${error.message}`));
+    });
+
+    document.getElementById("saveSession").addEventListener("click", () => {
+      const log = sessionLog.map(item => `- ${item.time} ${item.name}: ${item.text}`).join("\n");
+      const stamp = new Date().toISOString().slice(0, 10);
+      saveTextToWorkspace(`ai-team-log-${stamp}.md`, `# AI Team Log\n\n${log || "- ยังไม่มีบทสนทนา"}`, {
+        structure: getStructureByKey("archive"),
+        command: "session log archive"
+      });
+    });
+
+    document.getElementById("scanWorkspace").addEventListener("click", () => {
+      scanWorkspaceForContext().catch(error => addMessage("SYSTEM", `สแกนไฟล์ไม่สำเร็จ: ${error.message}`));
+    });
+
+    document.getElementById("saveAiSettings").addEventListener("click", () => {
+      const settings = getAiSettings();
+      localStorage.setItem("aiWorkroomSettings", JSON.stringify(settings));
+      Object.assign(aiSettings, settings);
+      updateAiStatus("บันทึกค่า AI แล้ว");
+      addMessage("SYSTEM", settings.realAi ? "เปิด Real AI แล้ว คำสั่งถัดไปจะเรียกโมเดลจริง" : "ปิด Real AI แล้ว ระบบจะใช้โหมดจำลอง");
+    });
+
+    document.getElementById("agentPageForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("agentPageName").value.trim() || "New Agent";
+      const role = document.getElementById("agentPageRole").value;
+      const tone = document.getElementById("agentPageTone").value.trim();
+      const colors = ["#5be7ff", "#ff6ec7", "#4ef0a8", "#ffd166", "#d4f1ff", "#c8ff6b"];
+      agents.push({ name, role: `${role} | ${tone}`, color: colors[agents.length % colors.length], status: "READY" });
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = `${name} - ${role}`;
+      targetAgent.appendChild(option);
+      setActiveAgent(name);
+      addMessage("SYSTEM", `สร้าง agent ใหม่ชื่อ ${name} แล้ว`);
+    });
+
+    document.getElementById("planProject").addEventListener("click", () => {
+      const brief = document.getElementById("projectBrief").value.trim();
+      const plan = buildProjectPlan(brief);
+      document.getElementById("projectOutput").textContent = plan;
+      renderNewTask("แตกงานจาก Project Brief", "Mali", "PLAN");
+      addMessage("Mali", "แตก project brief เป็นแผนงานแล้ว ดูได้ในหน้า Projects");
+    });
+
+    document.getElementById("saveProject").addEventListener("click", () => {
+      const output = document.getElementById("projectOutput").textContent;
+      saveTextToWorkspace("ai-project-plan.md", output, {
+        structure: getStructureByKey("plan"),
+        command: "project plan"
+      });
+    });
+
+    document.getElementById("addKnowledge").addEventListener("click", () => {
+      const text = document.getElementById("knowledgeInput").value.trim();
+      if (!text) return;
+      knowledgeMemory.unshift(text);
+      renderKnowledge();
+      addMessage("SYSTEM", "เพิ่มข้อมูลเข้า Team Memory แล้ว");
+    });
+
+    document.getElementById("addAutomation").addEventListener("click", () => {
+      const name = document.getElementById("automationName").value.trim();
+      const rule = document.getElementById("automationRule").value.trim();
+      if (!name || !rule) return;
+      automations.unshift({ name, rule, status: "QUEUED" });
+      renderAutomations();
+      addMessage("SYSTEM", `เพิ่ม automation: ${name}`);
+    });
+
+    document.getElementById("refreshAnalytics").addEventListener("click", refreshAnalytics);
+    document.getElementById("exportReport").addEventListener("click", () => {
+      refreshAnalytics();
+      saveTextToWorkspace("ai-analytics-report.md", document.getElementById("analyticsOutput").textContent, {
+        structure: getStructureByKey("delivery"),
+        command: "final analytics report"
+      });
+    });
+
+    document.getElementById("boostTasks").addEventListener("click", () => {
+      document.querySelectorAll(".bar i").forEach(bar => {
+        const current = Number(bar.style.getPropertyValue("--w").replace("%", "")) || 0;
+        bar.style.setProperty("--w", `${Math.min(100, current + 12)}%`);
+      });
+      addMessage("SYSTEM", "อัปเดตความคืบหน้างานบนกระดานแล้ว");
+    });
+
+    document.getElementById("focusFirst").addEventListener("click", () => setActiveAgent(agents[0].name));
+    document.getElementById("clearFocus").addEventListener("click", () => setActiveAgent("TEAM"));
+
+    function tick() {
+      const now = new Date();
+      const time = now.toLocaleTimeString("th-TH", { hour12: false });
+      document.getElementById("clock").textContent = time;
+      document.getElementById("footerClock").textContent = time;
+    }
+
+    renderAgents();
+    setActiveAgent("TEAM");
+    applyAiSettings();
+    renderKnowledge();
+    renderAutomations();
+    renderFolderMap();
+    refreshAnalytics();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

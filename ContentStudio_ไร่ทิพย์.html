@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 ไร่ทิพย์ Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:#000;--bg2:#1c1c1e;--bg3:#2c2c2e;--bg4:#3a3a3c;--bg5:#48484a;
+  --sep:rgba(84,84,88,.65);
+  --lbl:#fff;--lbl2:rgba(235,235,245,.6);--lbl3:rgba(235,235,245,.3);--lbl4:rgba(235,235,245,.18);
+  --green:#30d158;--green2:#25a244;--green-bg:rgba(48,209,88,.12);
+  --blue:#0a84ff;--blue-bg:rgba(10,132,255,.12);
+  --red:#ff453a;--red-bg:rgba(255,69,58,.12);
+  --yellow:#ffd60a;--yellow-bg:rgba(255,214,10,.12);
+  --orange:#ff9f0a;--orange-bg:rgba(255,159,10,.12);
+  --purple:#bf5af2;--purple-bg:rgba(191,90,242,.12);
+  --pink:#ff375f;--pink-bg:rgba(255,55,95,.12);
+  --teal:#5ac8fa;--teal-bg:rgba(90,200,250,.12);
+  --radius:14px;--radius-sm:10px;--radius-xs:8px;
+  --shadow:0 4px 20px rgba(0,0,0,.4);--shadow-sm:0 2px 8px rgba(0,0,0,.3);
+}
+body{font-family:'Sarabun',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--lbl);min-height:100vh;overflow-x:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;background:rgba(28,28,30,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--sep);display:flex;flex-direction:column;z-index:100}
+.logo{padding:22px 18px 16px;border-bottom:1px solid var(--sep)}
+.logo-row{display:flex;align-items:center;gap:12px}
+.logo-icon-wrap{width:44px;height:44px;background:linear-gradient(135deg,#1a7a3a,#30d158);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 8px rgba(48,209,88,.3)}
+.logo-title{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--lbl3);font-weight:400;margin-top:1px}
+.nav{flex:1;padding:10px 10px;overflow-y:auto}
+.nav-section{font-size:11px;font-weight:600;color:var(--lbl3);text-transform:uppercase;letter-spacing:1.2px;padding:10px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;color:var(--lbl2);transition:all .15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;font-family:'Sarabun',sans-serif}
+.nav-item:hover{background:var(--bg3);color:var(--lbl)}
+.nav-item.active{background:var(--green-bg);color:var(--green);font-weight:600}
+.nav-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.nav-item.active .nav-icon{background:var(--green-bg)}
+.nav-item:not(.active) .nav-icon{background:var(--bg3)}
+.nav-label{flex:1}
+.nav-badge{background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;min-width:20px;text-align:center}
+.nav-count{background:var(--bg4);color:var(--lbl2);font-size:11px;padding:2px 8px;border-radius:20px}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--sep)}
+.month-pills{display:flex;flex-direction:column;gap:3px}
+.month-pill{padding:8px 12px;border-radius:var(--radius-xs);cursor:pointer;font-size:12px;font-weight:500;color:var(--lbl2);transition:.15s;border:none;background:none;font-family:'Sarabun',sans-serif;text-align:left;width:100%}
+.month-pill:hover{background:var(--bg3);color:var(--lbl)}
+.month-pill.active-month{background:var(--blue-bg);color:var(--blue);font-weight:700}
+
+/* ─── MAIN ─── */
+.main{margin-left:240px;min-height:100vh}
+.topbar{background:rgba(28,28,30,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--sep);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title-wrap .page-pretitle{font-size:11px;color:var(--lbl3);font-weight:500;text-transform:uppercase;letter-spacing:.8px}
+.page-title-wrap .page-title{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.month-indicator{font-size:12px;color:var(--lbl3);background:var(--bg3);padding:5px 12px;border-radius:20px;font-weight:500}
+.btn-add{background:var(--green);color:#000;padding:9px 18px;border-radius:20px;border:none;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:flex;align-items:center;gap:6px}
+.btn-add:hover{background:#3de870;transform:scale(1.02)}
+.btn-add:active{transform:scale(.98)}
+.content{padding:24px 28px;max-width:1400px}
+
+/* ─── KPI ─── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--bg2);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--sep);transition:.2s;cursor:default;position:relative;overflow:hidden}
+.kpi-card::after{content:'';position:absolute;inset:0;border-radius:var(--radius);transition:.2s;pointer-events:none}
+.kpi-card:hover{border-color:var(--bg5);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi-emoji{font-size:24px;margin-bottom:10px}
+.kpi-val{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi-lbl{font-size:12px;color:var(--lbl3);margin-top:4px;font-weight:500}
+.kpi-sub{font-size:11px;margin-top:6px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block}
+.k-green .kpi-val{color:var(--green)}
+.k-green .kpi-sub{background:var(--green-bg);color:var(--green)}
+.k-blue .kpi-val{color:var(--blue)}
+.k-blue .kpi-sub{background:var(--blue-bg);color:var(--blue)}
+.k-yellow .kpi-val{color:var(--yellow)}
+.k-yellow .kpi-sub{background:var(--yellow-bg);color:var(--yellow)}
+.k-orange .kpi-val{color:var(--orange)}
+.k-orange .kpi-sub{background:var(--orange-bg);color:var(--orange)}
+
+/* ─── CARDS ─── */
+.card{background:var(--bg2);border-radius:var(--radius);border:1px solid var(--sep);padding:20px;margin-bottom:0}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:var(--lbl)}
+.card-subtitle{font-size:12px;color:var(--lbl3)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:14px}
+.chart-wrap{height:200px;position:relative}
+
+/* ─── PROGRESS ─── */
+.prog-item{margin-bottom:13px}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-name{color:var(--lbl2);font-weight:500}
+.prog-num{color:var(--lbl3)}
+.prog-bg{background:var(--bg4);border-radius:20px;height:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:20px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* ─── TABLE ─── */
+.ios-table{width:100%;border-collapse:separate;border-spacing:0}
+.ios-table th{text-align:left;padding:8px 14px;font-size:11px;font-weight:600;color:var(--lbl3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--sep)}
+.ios-table td{padding:13px 14px;font-size:13px;border-bottom:1px solid rgba(84,84,88,.25);vertical-align:middle}
+.ios-table tr:last-child td{border-bottom:none}
+.ios-table tr:hover td{background:rgba(255,255,255,.03)}
+.title-cell{font-weight:600;font-size:13px;max-width:220px}
+.title-note{font-size:11px;color:var(--lbl3);margin-top:2px;font-weight:400}
+
+/* ─── PLATFORM TAGS ─── */
+.ptag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.pt-tiktok{background:rgba(255,55,95,.15);color:#ff375f}
+.pt-fb{background:rgba(10,132,255,.15);color:#5ca7ff}
+.pt-ig{background:rgba(191,90,242,.15);color:#bf5af2}
+.pt-yt{background:rgba(255,69,58,.15);color:#ff6961}
+
+/* ─── STATUS ─── */
+.stag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s;border:none;font-family:'Sarabun',sans-serif}
+.stag:hover{opacity:.8}
+.s-done{background:var(--green-bg);color:var(--green)}
+.s-progress{background:var(--yellow-bg);color:var(--yellow)}
+.s-pending{background:var(--bg4);color:var(--lbl3)}
+
+/* ─── FILTER PILLS ─── */
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.fpill{padding:7px 16px;border-radius:20px;border:1px solid var(--sep);cursor:pointer;font-size:13px;font-weight:600;transition:.15s;background:var(--bg3);color:var(--lbl2);font-family:'Sarabun',sans-serif}
+.fpill:hover{background:var(--bg4);color:var(--lbl)}
+.fpill.fp-active{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+
+/* ─── CALENDAR ─── */
+.cal-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-arrow{background:var(--bg3);border:none;color:var(--lbl2);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.cal-arrow:hover{background:var(--bg4);color:var(--lbl)}
+.cal-month-lbl{font-size:16px;font-weight:800}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--sep);border-radius:var(--radius-sm);overflow:hidden}
+.cal-dname{background:var(--bg3);text-align:center;font-size:11px;font-weight:600;color:var(--lbl3);padding:8px 4px}
+.cal-cell{background:var(--bg3);min-height:80px;padding:8px 6px;cursor:pointer;transition:.12s;position:relative}
+.cal-cell:hover{background:var(--bg4)}
+.cal-cell.is-today{background:rgba(48,209,88,.08)}
+.cal-cell.other-month{opacity:.3}
+.cal-date{font-size:13px;font-weight:700;color:var(--lbl2);margin-bottom:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cal-cell.is-today .cal-date{background:var(--green);color:#000;font-weight:800}
+.cal-dot{font-size:10px;padding:1px 5px;border-radius:4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.cd-tiktok{background:rgba(255,55,95,.2);color:#ff8ca0}
+.cd-fb{background:rgba(10,132,255,.2);color:#74b9ff}
+.cd-ig{background:rgba(191,90,242,.2);color:#d49ff7}
+.cd-yt{background:rgba(255,69,58,.2);color:#ff8e89}
+
+/* ─── ANALYTICS HEATMAP ─── */
+.heatmap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hm-cell{height:16px;border-radius:3px;transition:.2s}
+
+/* ─── HASHTAG CLOUD ─── */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
+.htag{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:default}
+.ht-brand{background:var(--green-bg);color:var(--green);border:1px solid rgba(48,209,88,.3)}
+.ht-hot{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,69,58,.3)}
+.ht-warm{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(255,159,10,.3)}
+.ht-cool{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(10,132,255,.3)}
+
+/* ─── TIME CARDS ─── */
+.time-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tcard{background:var(--bg3);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--sep)}
+.tcard-platform{font-size:11px;color:var(--lbl3);margin-bottom:5px;font-weight:500}
+.tcard-time{font-size:18px;font-weight:800;color:var(--lbl)}
+.tcard-sub{font-size:11px;color:var(--lbl3);margin-top:3px}
+
+/* ─── IDEA CARDS ─── */
+.idea-list{display:flex;flex-direction:column;gap:8px}
+.idea-card{background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--sep);cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:flex-start}
+.idea-card:hover{border-color:var(--green-bg);background:rgba(48,209,88,.04)}
+.idea-bullet{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:5px}
+.idea-body{flex:1}
+.idea-title{font-size:13px;color:var(--lbl);font-weight:600}
+.idea-meta{font-size:11px;color:var(--lbl3);margin-top:3px}
+
+/* ─── TEMPLATE CARDS ─── */
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl-card{background:var(--bg3);border-radius:var(--radius-sm);padding:14px;border:1px solid var(--sep)}
+.tpl-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.tpl-body{font-size:12px;color:var(--lbl2);line-height:1.7;white-space:pre-wrap}
+.tpl-copy{margin-top:10px;background:var(--bg4);border:none;color:var(--lbl2);padding:6px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Sarabun',sans-serif;transition:.15s}
+.tpl-copy:hover{background:var(--bg5);color:var(--lbl)}
+
+/* ─── MODAL ─── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s;backdrop-filter:blur(8px)}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--sep);border-radius:20px;width:500px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:24px;transform:translateY(24px) scale(.97);transition:.25s cubic-bezier(.4,0,.2,1)}
+.overlay.open .modal{transform:none}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-close{background:var(--bg4);border:none;color:var(--lbl2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--bg5)}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:600;color:var(--lbl3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--sep);border-radius:var(--radius-sm);padding:11px 14px;color:var(--lbl);font-family:'Sarabun',sans-serif;font-size:14px;outline:none;transition:.15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plat-pills{display:flex;flex-wrap:wrap;gap:8px}
+.pp{padding:8px 14px;border-radius:20px;border:1px solid var(--sep);cursor:pointer;font-size:13px;font-weight:600;transition:.15s;background:var(--bg3);color:var(--lbl2);font-family:'Sarabun',sans-serif}
+.pp.p-tiktok{background:rgba(255,55,95,.15);border-color:#ff375f;color:#ff375f}
+.pp.p-fb{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.pp.p-ig{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+.pp.p-yt{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.btn-cancel{background:var(--bg4);border:none;color:var(--lbl2);padding:10px 20px;border-radius:20px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;transition:.15s}
+.btn-save{background:var(--green);border:none;color:#000;padding:10px 22px;border-radius:20px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:800;transition:.15s}
+.btn-save:hover{background:#3de870}
+
+/* ─── PAGES ─── */
+.page{display:none}
+.page.active{display:block}
+
+/* ─── STAT ROW (analytics) ─── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-box{background:var(--bg3);border-radius:var(--radius-sm);padding:14px;text-align:center;border:1px solid var(--sep)}
+.stat-val{font-size:22px;font-weight:800}
+.stat-lbl{font-size:11px;color:var(--lbl3);margin-top:3px}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--bg3);border:1px solid var(--sep);color:var(--lbl);padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;transform:translateY(80px);transition:.3s cubic-bezier(.4,0,.2,1);z-index:999;backdrop-filter:blur(20px);box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.toast.show{transform:none}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+
+.empty-state{text-align:center;padding:48px;color:var(--lbl3)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+
+@media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-row">
+      <div class="logo-icon-wrap">🌿</div>
+      <div>
+        <div class="logo-title">ไร่ทิพย์ Studio</div>
+        <div class="logo-sub">Content Management</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">หลัก</div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span><span class="nav-label">ภาพรวม</span>
+    </button>
+    <button class="nav-item" onclick="showPage('calendar',this)">
+      <span class="nav-icon">📅</span><span class="nav-label">ปฏิทินคอนเทนต์</span>
+      <span class="nav-badge" id="nb-pending">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('all',this)">
+      <span class="nav-icon">📝</span><span class="nav-label">คอนเทนต์ทั้งหมด</span>
+    </button>
+    <div class="nav-section">วิเคราะห์ & การตลาด</div>
+    <button class="nav-item" onclick="showPage('analytics',this)">
+      <span class="nav-icon">📈</span><span class="nav-label">บทวิเคราะห์</span>
+    </button>
+    <button class="nav-item" onclick="showPage('marketing',this)">
+      <span class="nav-icon">🚀</span><span class="nav-label">การตลาด</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-size:11px;color:var(--lbl3);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">เลือกเดือน</div>
+    <div class="month-pills" id="month-pills"></div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title-wrap">
+      <div class="page-pretitle" id="pretitle">สวนไร่ทิพย์</div>
+      <div class="page-title" id="page-title">ภาพรวม</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="month-indicator" id="month-indicator">มิถุนายน 2569</div>
+      <button class="btn-add" onclick="openModal()"><span>+</span> เพิ่มคอนเทนต์</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="kpi-grid">
+        <div class="kpi-card k-green"><div class="kpi-emoji">📝</div><div class="kpi-val" id="k-total">0</div><div class="kpi-lbl">คอนเทนต์ทั้งหมด</div><div class="kpi-sub" id="k-total-sub">เดือนนี้</div></div>
+        <div class="kpi-card k-blue"><div class="kpi-emoji">✅</div><div class="kpi-val" id="k-done">0</div><div class="kpi-lbl">โพสต์แล้ว</div><div class="kpi-sub" id="k-done-sub">0%</div></div>
+        <div class="kpi-card k-yellow"><div class="kpi-emoji">⏳</div><div class="kpi-val" id="k-prog">0</div><div class="kpi-lbl">กำลังทำ</div><div class="kpi-sub">ในกระบวนการ</div></div>
+        <div class="kpi-card k-orange"><div class="kpi-emoji">📅</div><div class="kpi-val" id="k-pend">0</div><div class="kpi-lbl">รอดำเนินการ</div><div class="kpi-sub">วางแผนไว้</div></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="card-header"><span class="card-title">📊 คอนเทนต์ตามแพลตฟอร์ม</span><span class="card-subtitle" id="dash-month-lbl"></span></div><div class="chart-wrap"><canvas id="platformChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">🎯 ความคืบหน้า</span></div><div id="prog-bars"></div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">🕐 คอนเทนต์ล่าสุด</span><span class="card-subtitle">5 รายการล่าสุด</span></div>
+        <table class="ios-table"><thead><tr><th>หัวข้อ</th><th>แพลตฟอร์ม</th><th>ประเภท</th><th>วันที่</th><th>สถานะ</th></tr></thead>
+        <tbody id="recent-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── CALENDAR ── -->
+    <div id="page-calendar" class="page">
+      <div class="card">
+        <div class="cal-nav-row">
+          <button class="cal-arrow" onclick="calPrev()">‹</button>
+          <div class="cal-month-lbl" id="cal-lbl"></div>
+          <button class="cal-arrow" onclick="calNext()">›</button>
+        </div>
+        <div class="cal-days" id="cal-head">
+          <div class="cal-dname">อา</div><div class="cal-dname">จ</div><div class="cal-dname">อ</div>
+          <div class="cal-dname">พ</div><div class="cal-dname">พฤ</div><div class="cal-dname">ศ</div><div class="cal-dname">ส</div>
+        </div>
+        <div class="cal-days" id="cal-body" style="margin-top:1px"></div>
+      </div>
+    </div>
+
+    <!-- ── ALL CONTENT ── -->
+    <div id="page-all" class="page">
+      <div class="filter-row">
+        <button class="fpill fp-active" onclick="filterAll('all',this)">ทั้งหมด</button>
+        <button class="fpill" onclick="filterAll('TikTok',this)">🎵 TikTok</button>
+        <button class="fpill" onclick="filterAll('Facebook',this)">📘 Facebook</button>
+        <button class="fpill" onclick="filterAll('Instagram',this)">📸 Instagram</button>
+        <button class="fpill" onclick="filterAll('YouTube',this)">▶️ YouTube</button>
+        <button class="fpill" onclick="filterAll('done',this)" style="margin-left:auto">✅ โพสต์แล้ว</button>
+        <button class="fpill" onclick="filterAll('pending',this)">⬜ รอทำ</button>
+      </div>
+      <div class="card">
+        <table class="ios-table">
+          <thead><tr><th>หัวข้อ</th><th>แพลตฟอร์ม</th><th>ประเภท</th><th>Hashtag</th><th>วันที่</th><th>สถานะ</th><th></th></tr></thead>
+          <tbody id="all-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="all-empty" style="display:none"><div class="empty-icon">📭</div><p>ไม่พบคอนเทนต์</p></div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div id="page-analytics" class="page">
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-val" style="color:var(--green)" id="a-total">0</div><div class="stat-lbl">คอนเทนต์ทั้งหมด (3 เดือน)</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--blue)" id="a-done">0</div><div class="stat-lbl">โพสต์แล้ว</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--yellow)" id="a-rate">0%</div><div class="stat-lbl">อัตราการโพสต์</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">📈 คอนเทนต์รายเดือน</span></div><div class="chart-wrap"><canvas id="monthlyChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">🍩 ประเภทคอนเทนต์</span></div><div class="chart-wrap"><canvas id="typeChart"></canvas></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">🗓️ Heatmap การโพสต์ มิ.ย. 2569</span></div><div class="heatmap-grid" id="heatmap"></div><div style="display:flex;gap:6px;margin-top:12px;align-items:center;font-size:11px;color:var(--lbl3)"><span>น้อย</span><div style="width:12px;height:12px;background:#1a3a24;border-radius:2px"></div><div style="width:12px;height:12px;background:var(--green2);border-radius:2px"></div><div style="width:12px;height:12px;background:var(--green);border-radius:2px"></div><span>มาก</span></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">🏆 สรุปผล</span></div><div id="a-summary"></div></div>
+      </div>
+    </div>
+
+    <!-- ── MARKETING ── -->
+    <div id="page-marketing" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏷️ Hashtag แนะนำ</span></div>
+          <div class="tag-cloud">
+            <span class="htag ht-brand">#สวนไร่ทิพย์</span><span class="htag ht-brand">#ไร่ทิพย์</span><span class="htag ht-brand">#RaiThip</span>
+            <span class="htag ht-hot">#ปลูกผัก</span><span class="htag ht-hot">#เกษตรอินทรีย์</span><span class="htag ht-hot">#ฤดูฝน</span><span class="htag ht-hot">#ชาวสวน</span>
+            <span class="htag ht-warm">#ชีวิตสวน</span><span class="htag ht-warm">#FarmLife</span><span class="htag ht-warm">#ผักสวนครัว</span><span class="htag ht-warm">#เกษตรกรอินดี้</span><span class="htag ht-warm">#DIYสวน</span>
+            <span class="htag ht-cool">#FarmToTable</span><span class="htag ht-cool">#เกษตรกรรม</span><span class="htag ht-cool">#ปลูกเองกินเอง</span><span class="htag ht-cool">#เคล็ดลับสวน</span><span class="htag ht-cool">#ปุ๋ยหมัก</span><span class="htag ht-cool">#howto</span>
+          </div>
+          <div style="margin-top:20px"><div class="card-title" style="margin-bottom:12px">⏰ เวลาโพสต์ที่ดีที่สุด</div>
+            <div class="time-grid">
+              <div class="tcard"><div class="tcard-platform">🎵 TikTok</div><div class="tcard-time">18–21 น.</div><div class="tcard-sub">ทุกวัน • วันหยุด 10:00+</div></div>
+              <div class="tcard"><div class="tcard-platform">📘 Facebook</div><div class="tcard-time">07–09 น.</div><div class="tcard-sub">จ–ศ • 19–21 น.</div></div>
+              <div class="tcard"><div class="tcard-platform">📸 Instagram</div><div class="tcard-time">11–13 น.</div><div class="tcard-sub">ทุกวัน • 19–22 น.</div></div>
+              <div class="tcard"><div class="tcard-platform">▶️ YouTube</div><div class="tcard-time">ส–อา</div><div class="tcard-sub">10:00 – 14:00 น.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">💡 ไอเดียคอนเทนต์</span><span class="card-subtitle">คลิกเพื่อใช้งาน</span></div><div class="idea-list" id="idea-list"></div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">📋 เทมเพลต Caption</span></div><div class="tpl-grid" id="tpl-grid"></div></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ═══ MODAL ═══ -->
+<div class="overlay" id="overlay" onclick="maybeClose(event)">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">✍️ เพิ่มคอนเทนต์ใหม่</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label class="form-label">หัวข้อ *</label><input type="text" class="form-input" id="f-title" placeholder="เช่น วิธีทำปุ๋ยหมักจากเศษครัว..."></div>
+    <div class="form-group"><label class="form-label">แพลตฟอร์ม *</label>
+      <div class="plat-pills">
+        <div class="pp" onclick="toggleP('TikTok',this)">🎵 TikTok</div>
+        <div class="pp" onclick="toggleP('Facebook',this)">📘 Facebook</div>
+        <div class="pp" onclick="toggleP('Instagram',this)">📸 Instagram</div>
+        <div class="pp" onclick="toggleP('YouTube',this)">▶️ YouTube</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">ประเภท</label>
+        <select class="form-select" id="f-type"><option>วิดีโอสั้น</option><option>วิดีโอยาว</option><option>รูปภาพ</option><option>Reels</option><option>Live</option><option>โพสต์บทความ</option><option>Carousel</option><option>Stories</option><option>Weekly recap</option><option>Monthly recap</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">วันที่</label><input type="date" class="form-input" id="f-date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Hashtag</label><input type="text" class="form-input" id="f-hashtag" placeholder="#สวนไร่ทิพย์ #ปลูกผัก ..."></div>
+    <div class="form-group"><label class="form-label">หมายเหตุ / Caption ร่าง</label><textarea class="form-textarea" id="f-note" placeholder="บันทึกเพิ่มเติม..."></textarea></div>
+    <div class="form-group"><label class="form-label">สถานะ</label>
+      <select class="form-select" id="f-status"><option value="pending">⬜ รอดำเนินการ</option><option value="progress">🟡 กำลังทำ</option><option value="done">✅ โพสต์แล้ว</option></select>
+    </div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">ยกเลิก</button><button class="btn-save" onclick="saveContent()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  DATA — ข้อมูลจริงจาก Excel + ย้อนหลัง
+// ════════════════════════════════════════
+const SEED = [
+  // ── เมษายน 2569 (หน้าร้อน / สงกรานต์) ──
+  {id:101,title:'5 ผักทนร้อนที่ควรปลูกในเดือนเมษายน',platform:'Facebook',type:'โพสต์บทความ',date:'2026-04-01',hashtag:'#สวนไร่ทิพย์ #ปลูกผัก #หน้าร้อน',note:'',status:'done'},
+  {id:102,title:'เตรียมแปลงปลูกรับหน้าร้อน ทำยังไงให้ดิน ไม่แห้ง',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-04-03',hashtag:'#ดูแลสวน #หน้าร้อน #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:103,title:'ภาพสวนยามเช้าตรู่ แสงทองสวยมาก',platform:'Instagram',type:'รูปภาพ',date:'2026-04-05',hashtag:'#สวนไร่ทิพย์ #farmlife #GoodMorning',note:'',status:'done'},
+  {id:104,title:'วิธีดูแลสวนในหน้าร้อน ไม่ให้ต้นไม้เหี่ยว',platform:'YouTube',type:'วิดีโอยาว',date:'2026-04-06',hashtag:'#ดูแลสวน #หน้าร้อน #เกษตรกรรม',note:'',status:'done'},
+  {id:105,title:'3 วิธีรักษาความชุ่มชื้นดิน ประหยัดน้ำมาก',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-04-08',hashtag:'#ประหยัดน้ำ #ดิน #สวนผัก',note:'',status:'done'},
+  {id:106,title:'ทำมัลช์คลุมดินจากฟาง ป้องกันน้ำระเหย',platform:'TikTok',type:'วิดีโอสอน',date:'2026-04-10',hashtag:'#มัลช์ #ประหยัดน้ำ #DIYสวน',note:'',status:'done'},
+  {id:107,title:'สงกรานต์ที่ไร่ทิพย์ 🎉 สาดน้ำรดต้นไม้!',platform:'TikTok',type:'Vlog สั้น',date:'2026-04-13',hashtag:'#สงกรานต์ #สวนไร่ทิพย์ #วันหยุด',note:'',status:'done'},
+  {id:108,title:'Day in My Life: วันสงกรานต์ที่ไร่',platform:'Instagram',type:'Reels',date:'2026-04-14',hashtag:'#DayInMyLife #สงกรานต์ #ชีวิตสวน',note:'',status:'done'},
+  {id:109,title:'รีวิวพืชทนร้อน 5 ชนิด ปลูกง่าย ได้ผลจริง',platform:'YouTube',type:'รีวิว',date:'2026-04-16',hashtag:'#รีวิว #พืชทนร้อน #เกษตรกรรม',note:'',status:'done'},
+  {id:110,title:'Q&A: ผักอะไรปลูกได้ตลอดทั้งปี?',platform:'Facebook',type:'Live/โพสต์',date:'2026-04-18',hashtag:'#ถามตอบ #ปลูกผัก #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:111,title:'Flat lay: เครื่องมือสวนที่ขาดไม่ได้',platform:'Instagram',type:'รูปภาพ',date:'2026-04-20',hashtag:'#FlatLay #เครื่องมือสวน #farmlife',note:'',status:'done'},
+  {id:112,title:'อัปเดตสวน: เดือนเมษายนทำอะไรไปบ้าง?',platform:'Facebook',type:'โพสต์บทความ',date:'2026-04-22',hashtag:'#อัปเดตสวน #สวนไร่ทิพย์ #เมษายน',note:'',status:'done'},
+  {id:113,title:'วิธีทำน้ำหมักชีวภาพจากเปลือกผลไม้',platform:'TikTok',type:'วิดีโอสอน',date:'2026-04-24',hashtag:'#น้ำหมักชีวภาพ #เกษตรอินทรีย์ #DIY',note:'',status:'done'},
+  {id:114,title:'สรุปเมษายน: ผลผลิตได้เท่าไหร่? 📦',platform:'TikTok',type:'Monthly recap',date:'2026-04-28',hashtag:'#MonthlyReview #สวนไร่ทิพย์ #เมษายน',note:'',status:'done'},
+  {id:115,title:'ประกาศ: คอร์สสอนปลูกผักออนไลน์ เร็วๆ นี้!',platform:'Facebook',type:'โพสต์+รูป',date:'2026-04-30',hashtag:'#คอร์สเกษตร #สวนไร่ทิพย์ #ปลูกผัก',note:'',status:'done'},
+
+  // ── พฤษภาคม 2569 (ปลายหน้าร้อน / เตรียมฝน) ──
+  {id:201,title:'เตรียมดินรับหน้าฝน ทำได้เลยตั้งแต่ตอนนี้',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-05-01',hashtag:'#เตรียมดิน #ฤดูฝน #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:202,title:'5 ผักที่ควรปลูกก่อนหน้าฝนมาถึง',platform:'Facebook',type:'โพสต์บทความ',date:'2026-05-03',hashtag:'#ปลูกผัก #ก่อนฝน #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:203,title:'ภาพแปลงผักที่เตรียมไว้รอฝน พร้อมแล้ว!',platform:'Instagram',type:'รูปภาพ',date:'2026-05-05',hashtag:'#สวนไร่ทิพย์ #farmlife #แปลงผัก',note:'',status:'done'},
+  {id:204,title:'วิธีเตรียมระบบระบายน้ำก่อนหน้าฝน',platform:'YouTube',type:'วิดีโอยาว',date:'2026-05-07',hashtag:'#ระบายน้ำ #ฤดูฝน #เกษตรกรรม',note:'',status:'done'},
+  {id:205,title:'ปลูกถั่วฝักยาวก่อนฝน ได้ผลดีมากๆ',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-05-09',hashtag:'#ถั่วฝักยาว #ปลูกผัก #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:206,title:'Q&A ยอดฮิต: คำถามจากแฟนเพจเดือนพ.ค.',platform:'Facebook',type:'Live/โพสต์',date:'2026-05-11',hashtag:'#ถามตอบ #สวนไร่ทิพย์ #คำถามสวน',note:'',status:'done'},
+  {id:207,title:'DIY ที่พักเครื่องมือสวน ราคาไม่เกิน 300',platform:'TikTok',type:'วิดีโอสอน',date:'2026-05-13',hashtag:'#DIYสวน #ประหยัด #เครื่องมือสวน',note:'',status:'done'},
+  {id:208,title:'Reel: Time-lapse ต้นผักโต 2 สัปดาห์',platform:'Instagram',type:'Reels',date:'2026-05-15',hashtag:'#Timelapse #ปลูกผัก #เวลาผ่านไป',note:'',status:'done'},
+  {id:209,title:'เปรียบเทียบ: ปลูกในดินกับปลูกในถุงดำ',platform:'YouTube',type:'วิดีโอยาว',date:'2026-05-17',hashtag:'#เปรียบเทียบ #ปลูกผัก #เกษตรกรรม',note:'',status:'done'},
+  {id:210,title:'วิธีทำปุ๋ยน้ำจากหน่อกล้วย ใช้ได้ทุกพืช',platform:'TikTok',type:'วิดีโอสอน',date:'2026-05-19',hashtag:'#ปุ๋ยน้ำ #หน่อกล้วย #เกษตรอินทรีย์',note:'',status:'done'},
+  {id:211,title:'แชร์รายได้จากสวนเดือนเมษายน เป็นยังไง?',platform:'Facebook',type:'โพสต์บทความ',date:'2026-05-21',hashtag:'#รายได้เกษตรกร #ธุรกิจสวน #สวนไร่ทิพย์',note:'',status:'done'},
+  {id:212,title:'ดอกผักบุ้งบาน สวยงามมากๆ 🌸',platform:'Instagram',type:'รูปภาพ',date:'2026-05-23',hashtag:'#ดอกไม้ #สวนสวย #farmlife',note:'',status:'done'},
+  {id:213,title:'3 สมุนไพรที่ต้องมีในทุกสวน ปลูกง่าย',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-05-25',hashtag:'#สมุนไพร #ปลูกง่าย #เกษตรอินทรีย์',note:'',status:'done'},
+  {id:214,title:'วิธีเก็บเมล็ดพันธุ์ไว้ใช้รอบหน้า ไม่ต้องซื้อใหม่',platform:'YouTube',type:'วิดีโอยาว',date:'2026-05-27',hashtag:'#เมล็ดพันธุ์ #ประหยัด #เกษตรยั่งยืน',note:'',status:'done'},
+  {id:215,title:'สรุปพฤษภาคม: เตรียมพร้อมรับมิถุนายน 🌧️',platform:'Facebook',type:'Monthly recap',date:'2026-05-30',hashtag:'#MonthlyReview #สวนไร่ทิพย์ #พฤษภาคม',note:'',status:'done'},
+
+  // ── มิถุนายน 2569 (จาก Excel) ──
+  {id:301,title:'เปิดฤดูฝน! 5 พืชที่ควรปลูกเดือนมิถุนายน',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-06-01',hashtag:'#สวนไร่ทิพย์ #ปลูกผัก #ฤดูฝน #เกษตรกรรม',note:'',status:'pending'},
+  {id:302,title:'บอกเล่าชีวิตสวน: เช้านี้ที่ไร่ทิพย์เป็นยังไงบ้าง?',platform:'Facebook',type:'โพสต์+รูป',date:'2026-06-02',hashtag:'#สวนไร่ทิพย์ #ชีวิตสวน #เกษตรกรอินดี้',note:'',status:'pending'},
+  {id:303,title:'ภาพสวยๆ แปลงผักหลังฝนตก',platform:'Instagram',type:'รูปภาพ',date:'2026-06-03',hashtag:'#สวนไร่ทิพย์ #farmlife #การเกษตร #ไทย',note:'',status:'pending'},
+  {id:304,title:'วิธีทำปุ๋ยหมักจากเศษอาหารในครัว',platform:'TikTok',type:'วิดีโอสอน',date:'2026-06-05',hashtag:'#ปุ๋ยหมัก #ลดขยะ #DIYสวน #เกษตรอินทรีย์',note:'',status:'pending'},
+  {id:305,title:'ทัวร์สวนไร่ทิพย์ รอบเดือนมิถุนายน',platform:'YouTube',type:'วิดีโอยาว',date:'2026-06-07',hashtag:'#สวนไร่ทิพย์ #ทัวร์สวน #เกษตรกรรม',note:'',status:'pending'},
+  {id:306,title:'ถามตอบ: ปลูกผักในฤดูฝนต้องระวังอะไรบ้าง?',platform:'Facebook',type:'Live/โพสต์',date:'2026-06-08',hashtag:'#ปลูกผัก #ฤดูฝน #คำถามสวน',note:'',status:'pending'},
+  {id:307,title:'เทคนิคป้องกันน้ำท่วมแปลงผัก ทำได้เองง่ายๆ',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-06-09',hashtag:'#ป้องกันน้ำท่วม #ทำเอง #สวนผัก',note:'',status:'pending'},
+  {id:308,title:'Before & After: แปลงผักก่อนและหลังดูแล',platform:'Instagram',type:'รูปคู่',date:'2026-06-10',hashtag:'#BeforeAfter #สวนไร่ทิพย์ #transformation',note:'',status:'pending'},
+  {id:309,title:'3 ข้อผิดพลาดชาวสวนมือใหม่มักทำในหน้าฝน',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-06-11',hashtag:'#มือใหม่ปลูกผัก #เคล็ดลับสวน #ฤดูฝน',note:'',status:'pending'},
+  {id:310,title:'Reel: ตัดต้นไม้ สวยงาม มีจังหวะ',platform:'Instagram',type:'Reels',date:'2026-06-13',hashtag:'#Reels #สวนสวย #เกษตรสมัยใหม่',note:'',status:'pending'},
+  {id:311,title:'แชร์ประสบการณ์: รายได้จากสวนเดือนพฤษภาคม',platform:'Facebook',type:'โพสต์บทความ',date:'2026-06-14',hashtag:'#รายได้เกษตรกร #สวนไร่ทิพย์ #ธุรกิจสวน',note:'',status:'pending'},
+  {id:312,title:'Day in My Life: วันหนึ่งในสวนไร่ทิพย์',platform:'TikTok',type:'Vlog สั้น',date:'2026-06-15',hashtag:'#DayInMyLife #ชาวสวน #วิถีชีวิต',note:'',status:'pending'},
+  {id:313,title:'วิธีเพาะเมล็ดพันธุ์ผักอย่างถูกต้อง ตั้งแต่ต้น',platform:'YouTube',type:'วิดีโอสอน',date:'2026-06-16',hashtag:'#เพาะเมล็ด #ปลูกผัก #เกษตรกรรม #howto',note:'',status:'pending'},
+  {id:314,title:'ผักงาม! เก็บเกี่ยวได้แล้ว ชื่นใจมาก 🥬',platform:'Instagram',type:'รูปภาพ',date:'2026-06-17',hashtag:'#เก็บเกี่ยว #ผักสวนครัว #farmfresh',note:'',status:'pending'},
+  {id:315,title:'ระบบน้ำหยด DIY ราคาประหยัด ทำเองได้',platform:'TikTok',type:'วิดีโอสอน',date:'2026-06-18',hashtag:'#DIY #ระบบน้ำ #ประหยัดน้ำ #สวนผัก',note:'',status:'pending'},
+  {id:316,title:'โพลล์: ผักอะไรที่อยากให้ปลูกในรอบหน้า?',platform:'Facebook',type:'Interactive',date:'2026-06-19',hashtag:'#ถามความเห็น #ปลูกผัก #ชุมชนสวน',note:'',status:'pending'},
+  {id:317,title:'ไลฟ์สไตล์ชาวสวน: เช้าตรู่ที่ไร่ทิพย์',platform:'Instagram',type:'Stories/รูป',date:'2026-06-20',hashtag:'#GoodMorning #สวนไร่ทิพย์ #ชีวิตสวน',note:'',status:'pending'},
+  {id:318,title:'สรุปสัปดาห์: ไร่ทิพย์สัปดาห์นี้มีอะไรใหม่?',platform:'TikTok',type:'Weekly recap',date:'2026-06-21',hashtag:'#WeeklyUpdate #สวนไร่ทิพย์ #อัพเดทสวน',note:'',status:'pending'},
+  {id:319,title:'เปรียบเทียบ: ปุ๋ยอินทรีย์ VS ปุ๋ยเคมี ดีต่างกันยังไง',platform:'YouTube',type:'วิดีโอยาว',date:'2026-06-22',hashtag:'#ปุ๋ย #เกษตรอินทรีย์ #เปรียบเทียบ',note:'',status:'pending'},
+  {id:320,title:'เคล็ดลับกำจัดวัชพืชแบบธรรมชาติ ไม่ใช้ยา',platform:'Facebook',type:'โพสต์บทความ',date:'2026-06-23',hashtag:'#วัชพืช #ธรรมชาติ #เกษตรอินทรีย์',note:'',status:'pending'},
+  {id:321,title:'ทำไมดินดีถึงสำคัญ? อธิบายในคลิปเดียว',platform:'TikTok',type:'วิดีโอสั้น',date:'2026-06-24',hashtag:'#ดินดี #สุขภาพดิน #เกษตรกรรม',note:'',status:'pending'},
+  {id:322,title:'เมนูจากผักในสวน: ผัดผักรวม สดใหม่จากไร่',platform:'Instagram',type:'รูปอาหาร',date:'2026-06-25',hashtag:'#FarmToTable #เมนูผัก #อาหารสุขภาพ',note:'',status:'pending'},
+  {id:323,title:'วิธีเก็บเมล็ดพันธุ์ไว้ใช้รอบหน้า ประหยัดมาก',platform:'TikTok',type:'วิดีโอสอน',date:'2026-06-26',hashtag:'#เมล็ดพันธุ์ #ประหยัด #เกษตรยั่งยืน',note:'',status:'pending'},
+  {id:324,title:'อัปเดต: แปลงใหม่กำลังจะเปิด น่าตื่นเต้น!',platform:'Facebook',type:'โพสต์+รูป',date:'2026-06-27',hashtag:'#อัพเดทสวน #แปลงใหม่ #สวนไร่ทิพย์',note:'',status:'pending'},
+  {id:325,title:'Q&A: ตอบทุกคำถามจากแฟนเพจในคลิปเดียว',platform:'YouTube',type:'Q&A วิดีโอ',date:'2026-06-28',hashtag:'#QnA #ตอบคำถาม #ชุมชนไร่ทิพย์',note:'',status:'pending'},
+  {id:326,title:'Reel: Time-lapse ต้นผักโตใน 30 วัน',platform:'Instagram',type:'Reels',date:'2026-06-29',hashtag:'#Timelapse #ปลูกผัก #เวลาผ่านไป',note:'',status:'pending'},
+  {id:327,title:'สรุปเดือนมิถุนายน: ทำอะไรไปบ้าง? ได้อะไรบ้าง?',platform:'TikTok',type:'Monthly recap',date:'2026-06-30',hashtag:'#MonthlyReview #สวนไร่ทิพย์ #มิถุนายน',note:'',status:'pending'},
+];
+
+// ════ STATE ════
+let contents = JSON.parse(localStorage.getItem('rt-v2') || 'null') || SEED;
+let nextId = contents.reduce((m,c)=>Math.max(m,c.id),0)+1;
+let activePage = 'dashboard';
+let activeMonth = '2026-06'; // YYYY-MM
+let calYear = 2026, calMonth = 5;
+let currentFilter = 'all';
+let selPlatforms = [];
+let pChart=null, mChart=null, tChart=null;
+
+function persist(){ localStorage.setItem('rt-v2', JSON.stringify(contents)) }
+
+// ════ MONTH ════
+const MONTHS = [
+  {key:'2026-04',label:'เม.ย. 2569',thai:'เมษายน 2569'},
+  {key:'2026-05',label:'พ.ค. 2569',thai:'พฤษภาคม 2569'},
+  {key:'2026-06',label:'มิ.ย. 2569',thai:'มิถุนายน 2569'},
+];
+function initMonthPills(){
+  const el=document.getElementById('month-pills');
+  el.innerHTML=MONTHS.map(m=>`<button class="month-pill ${m.key===activeMonth?'active-month':''}" onclick="setMonth('${m.key}',this)">${m.label}</button>`).join('');
+}
+function setMonth(key,el){
+  activeMonth=key;
+  const y=parseInt(key.split('-')[0]),m=parseInt(key.split('-')[1])-1;
+  calYear=y; calMonth=m;
+  document.querySelectorAll('.month-pill').forEach(p=>p.classList.remove('active-month'));
+  el.classList.add('active-month');
+  const info=MONTHS.find(x=>x.key===key);
+  document.getElementById('month-indicator').textContent=info?info.thai:'';
+  renderPage(activePage);
+}
+
+// ════ NAVIGATION ════
+const PAGE_META={
+  dashboard:{title:'ภาพรวม',pre:'สวนไร่ทิพย์'},
+  calendar:{title:'ปฏิทินคอนเทนต์',pre:'สวนไร่ทิพย์'},
+  all:{title:'คอนเทนต์ทั้งหมด',pre:'สวนไร่ทิพย์'},
+  analytics:{title:'บทวิเคราะห์',pre:'ทุกเดือน'},
+  marketing:{title:'การตลาด',pre:'กลยุทธ์'},
+};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  const m=PAGE_META[id]||{};
+  document.getElementById('page-title').textContent=m.title||id;
+  document.getElementById('pretitle').textContent=m.pre||'';
+  activePage=id;
+  renderPage(id);
+}
+function renderPage(id){
+  if(id==='dashboard') renderDash();
+  else if(id==='calendar') renderCal();
+  else if(id==='all') renderAll(currentFilter);
+  else if(id==='analytics') renderAnalytics();
+  else if(id==='marketing') renderMarketing();
+}
+
+// ════ HELPERS ════
+function monthContents(){ return contents.filter(c=>c.date&&c.date.startsWith(activeMonth)) }
+function allContents(){ return contents }
+function ptag(p){
+  const m={TikTok:['pt-tiktok','🎵'],Facebook:['pt-fb','📘'],Instagram:['pt-ig','📸'],YouTube:['pt-yt','▶️']};
+  const [c,i]=m[p]||['',''];
+  return `<span class="ptag ${c}">${i} ${p}</span>`;
+}
+function stag(s,id){
+  const m={done:['s-done','✅ โพสต์แล้ว'],progress:['s-progress','🟡 กำลังทำ'],pending:['s-pending','⬜ รอทำ']};
+  const [c,l]=m[s]||['s-pending','⬜ รอทำ'];
+  return `<button class="stag ${c}" onclick="cycleStatus(${id})">${l}</button>`;
+}
+function cycleStatus(id){
+  const c=contents.find(x=>x.id===id); if(!c)return;
+  const cycle=['pending','progress','done'];
+  c.status=cycle[(cycle.indexOf(c.status)+1)%3];
+  persist(); renderPage(activePage); updateBadge();
+  toast('อัปเดตสถานะแล้ว ✨');
+}
+function updateBadge(){
+  const n=contents.filter(c=>c.status==='pending').length;
+  document.getElementById('nb-pending').textContent=n;
+}
+
+// ════ DASHBOARD ════
+function renderDash(){
+  const data=monthContents();
+  const total=data.length, done=data.filter(c=>c.status==='done').length;
+  const prog=data.filter(c=>c.status==='progress').length, pend=data.filter(c=>c.status==='pending').length;
+  document.getElementById('k-total').textContent=total;
+  document.getElementById('k-done').textContent=done;
+  document.getElementById('k-prog').textContent=prog;
+  document.getElementById('k-pend').textContent=pend;
+  document.getElementById('k-done-sub').textContent=(total?Math.round(done/total*100):0)+'% สำเร็จ';
+  document.getElementById('k-total-sub').textContent=MONTHS.find(m=>m.key===activeMonth)?.thai||'';
+  document.getElementById('dash-month-lbl').textContent=MONTHS.find(m=>m.key===activeMonth)?.thai||'';
+
+  const plats={TikTok:0,Facebook:0,Instagram:0,YouTube:0};
+  data.forEach(c=>{if(plats[c.platform]!==undefined)plats[c.platform]++});
+
+  if(pChart)pChart.destroy();
+  const ctx=document.getElementById('platformChart').getContext('2d');
+  pChart=new Chart(ctx,{type:'bar',data:{
+    labels:['TikTok','Facebook','Instagram','YouTube'],
+    datasets:[{data:Object.values(plats),backgroundColor:['rgba(255,55,95,.8)','rgba(10,132,255,.8)','rgba(191,90,242,.8)','rgba(255,69,58,.8)'],borderRadius:8,borderSkipped:false}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'rgba(235,235,245,.4)',font:{family:'Sarabun'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'rgba(235,235,245,.4)',stepSize:1,font:{family:'Sarabun'}}}}}});
+
+  const pb=document.getElementById('prog-bars');
+  pb.innerHTML=[
+    {n:'TikTok',v:plats.TikTok,max:10,c:'#ff375f'},
+    {n:'Facebook',v:plats.Facebook,max:8,c:'#5ca7ff'},
+    {n:'Instagram',v:plats.Instagram,max:8,c:'#d49ff7'},
+    {n:'YouTube',v:plats.YouTube,max:5,c:'#ff6961'},
+    {n:'โพสต์แล้ว',v:done,max:total||1,c:'#30d158'},
+  ].map(d=>`<div class="prog-item"><div class="prog-row"><span class="prog-name">${d.n}</span><span class="prog-num">${d.v}</span></div><div class="prog-bg"><div class="prog-fill" style="width:${Math.min(Math.round(d.v/d.max*100),100)}%;background:${d.c}"></div></div></div>`).join('');
+
+  const recent=data.slice(-5).reverse();
+  document.getElementById('recent-tbody').innerHTML=recent.map(c=>`<tr>
+    <td><div class="title-cell">${c.title}</div></td>
+    <td>${ptag(c.platform)}</td>
+    <td style="color:var(--lbl3);font-size:12px">${c.type}</td>
+    <td style="color:var(--lbl3);font-size:12px">${c.date||'-'}</td>
+    <td>${stag(c.status,c.id)}</td>
+  </tr>`).join('');
+  updateBadge();
+}
+
+// ════ CALENDAR ════
+const TH_MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function calPrev(){ calMonth--; if(calMonth<0){calMonth=11;calYear--} renderCal() }
+function calNext(){ calMonth++; if(calMonth>11){calMonth=0;calYear++} renderCal() }
+function renderCal(){
+  document.getElementById('cal-lbl').textContent=`${TH_MONTHS[calMonth]} ${calYear+543}`;
+  const first=new Date(calYear,calMonth,1).getDay();
+  const days=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  const body=document.getElementById('cal-body');
+  const dotCls={TikTok:'cd-tiktok',Facebook:'cd-fb',Instagram:'cd-ig',YouTube:'cd-yt'};
+  let html='';
+  for(let i=0;i<first;i++) html+='<div class="cal-cell other-month"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dc=contents.filter(c=>c.date===ds);
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
+    const dots=dc.slice(0,3).map(c=>`<span class="cal-dot ${dotCls[c.platform]||''}">${c.title.substring(0,10)}…</span>`).join('');
+    html+=`<div class="cal-cell ${isToday?'is-today':''}" onclick="openModalDate('${ds}')"><div class="cal-date">${d}</div>${dots}</div>`;
+  }
+  body.innerHTML=html;
+}
+
+// ════ ALL CONTENT ════
+function filterAll(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.fpill').forEach(p=>{p.classList.remove('fp-active')});
+  el.classList.add('fp-active');
+  renderAll(f);
+}
+function renderAll(f){
+  let data=contents;
+  if(f==='all'){} 
+  else if(['done','progress','pending'].includes(f)) data=data.filter(c=>c.status===f);
+  else data=data.filter(c=>c.platform===f);
+  data=[...data].sort((a,b)=>a.date<b.date?1:-1);
+  const empty=document.getElementById('all-empty');
+  if(!data.length){document.getElementById('all-tbody').innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  document.getElementById('all-tbody').innerHTML=data.map(c=>`<tr>
+    <td><div class="title-cell">${c.title}</div><div class="title-note">${c.note||''}</div></td>
+    <td>${ptag(c.platform)}</td>
+    <td style="color:var(--lbl3);font-size:12px">${c.type}</td>
+    <td style="color:var(--lbl3);font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.hashtag||''}</td>
+    <td style="color:var(--lbl3);font-size:12px;white-space:nowrap">${c.date||'-'}</td>
+    <td>${stag(c.status,c.id)}</td>
+    <td><button onclick="delContent(${c.id})" style="background:var(--red-bg);border:none;color:var(--red);padding:4px 10px;border-radius:20px;cursor:pointer;font-size:11px;font-weight:700">ลบ</button></td>
+  </tr>`).join('');
+}
+function delContent(id){
+  if(!confirm('ต้องการลบ?'))return;
+  contents=contents.filter(c=>c.id!==id);
+  persist(); renderAll(currentFilter); renderDash(); updateBadge();
+  toast('ลบเรียบร้อย');
+}
+
+// ════ ANALYTICS ════
+function renderAnalytics(){
+  const all=contents;
+  const totalAll=all.length, doneAll=all.filter(c=>c.status==='done').length;
+  document.getElementById('a-total').textContent=totalAll;
+  document.getElementById('a-done').textContent=doneAll;
+  document.getElementById('a-rate').textContent=(totalAll?Math.round(doneAll/totalAll*100):0)+'%';
+
+  // Monthly bar
+  const mCounts=MONTHS.map(m=>({label:m.label,val:contents.filter(c=>c.date&&c.date.startsWith(m.key)).length,done:contents.filter(c=>c.date&&c.date.startsWith(m.key)&&c.status==='done').length}));
+  if(mChart)mChart.destroy();
+  mChart=new Chart(document.getElementById('monthlyChart').getContext('2d'),{type:'bar',data:{
+    labels:mCounts.map(m=>m.label),
+    datasets:[
+      {label:'ทั้งหมด',data:mCounts.map(m=>m.val),backgroundColor:'rgba(10,132,255,.5)',borderRadius:6,borderSkipped:false},
+      {label:'โพสต์แล้ว',data:mCounts.map(m=>m.done),backgroundColor:'rgba(48,209,88,.8)',borderRadius:6,borderSkipped:false},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'rgba(235,235,245,.5)',font:{family:'Sarabun',size:11}}}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'rgba(235,235,245,.4)'}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'rgba(235,235,245,.4)',stepSize:5}}}}});
+
+  // Type donut
+  const types={};
+  monthContents().forEach(c=>{types[c.type]=(types[c.type]||0)+1});
+  if(tChart)tChart.destroy();
+  tChart=new Chart(document.getElementById('typeChart').getContext('2d'),{type:'doughnut',data:{
+    labels:Object.keys(types),
+    datasets:[{data:Object.values(types),backgroundColor:['#30d158','#0a84ff','#bf5af2','#ffd60a','#ff9f0a','#ff453a','#5ac8fa','#ff375f'],borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'rgba(235,235,245,.5)',font:{family:'Sarabun',size:11},boxWidth:10,padding:6}}},cutout:'62%'}});
+
+  // Heatmap June
+  const hm=document.getElementById('heatmap');
+  hm.innerHTML='';
+  const first=new Date(2026,5,1).getDay();
+  for(let i=0;i<first;i++) hm.innerHTML+=`<div class="hm-cell" style="background:transparent"></div>`;
+  for(let d=1;d<=30;d++){
+    const ds=`2026-06-${String(d).padStart(2,'0')}`;
+    const n=contents.filter(c=>c.date===ds).length;
+    const bg=n===0?'#1c1c1e':n===1?'#1a3a24':n===2?'var(--green2)':'var(--green)';
+    hm.innerHTML+=`<div class="hm-cell" style="background:${bg}" title="${d} มิ.ย. — ${n} คอนเทนต์"></div>`;
+  }
+
+  // Summary
+  const juneDone=contents.filter(c=>c.date&&c.date.startsWith('2026-06')&&c.status==='done').length;
+  const juneTotal=contents.filter(c=>c.date&&c.date.startsWith('2026-06')).length;
+  const plats={TikTok:0,Facebook:0,Instagram:0,YouTube:0};
+  contents.forEach(c=>{if(plats[c.platform]!==undefined)plats[c.platform]++});
+  const topP=Object.entries(plats).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('a-summary').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 16px"><div style="font-size:11px;color:var(--lbl3);margin-bottom:4px">เมษายน 2569</div><div style="font-size:20px;font-weight:800;color:var(--green)">${contents.filter(c=>c.date&&c.date.startsWith('2026-04')).length} คอนเทนต์</div><div style="font-size:11px;color:var(--lbl3)">โพสต์ครบ 100%</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 16px"><div style="font-size:11px;color:var(--lbl3);margin-bottom:4px">พฤษภาคม 2569</div><div style="font-size:20px;font-weight:800;color:var(--blue)">${contents.filter(c=>c.date&&c.date.startsWith('2026-05')).length} คอนเทนต์</div><div style="font-size:11px;color:var(--lbl3)">โพสต์ครบ 100%</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 16px"><div style="font-size:11px;color:var(--lbl3);margin-bottom:4px">มิถุนายน 2569 (แผน)</div><div style="font-size:20px;font-weight:800;color:var(--orange)">${juneTotal} คอนเทนต์</div><div style="font-size:11px;color:var(--lbl3)">แพลตฟอร์มเด่น: 🎵 TikTok</div></div>
+    </div>`;
+}
+
+// ════ MARKETING ════
+function renderMarketing(){
+  const ideas=[
+    {t:'ปลูกพืชคลุมดินในฤดูฝน ป้องกันหน้าดินพัง',m:'TikTok • วิดีโอสั้น • 🔥 Hot'},
+    {t:'เปรียบเทียบผักอินทรีย์ VS ทั่วไป รสชาติต่างกันไหม?',m:'YouTube • วิดีโอยาว • คนถามเยอะ'},
+    {t:'10 วิธีประหยัดน้ำในสวนช่วงหน้าฝน',m:'Facebook • Infographic • Education'},
+    {t:'Reel: time-lapse ดอกไม้บาน 7 วัน ที่ไร่ทิพย์',m:'Instagram • Reels • ⚡ Viral'},
+    {t:'สูตรน้ำหมักสมุนไพรไล่แมลง ทำเอง 3 ขั้นตอน',m:'TikTok + YouTube • How-to'},
+    {t:'Challenge #ปลูกผักกับไร่ทิพย์ ส่งรูปมาเลย!',m:'ทุกแพลตฟอร์ม • Challenge • 🌟'},
+    {t:'รีวิวเมล็ดพันธุ์ 3 ยี่ห้อดัง งอกดีไหม?',m:'YouTube • Review • SEO ดี'},
+  ];
+  document.getElementById('idea-list').innerHTML=ideas.map(i=>`<div class="idea-card" onclick="useIdea(this)"><div class="idea-bullet"></div><div class="idea-body"><div class="idea-title">${i.t}</div><div class="idea-meta">${i.m}</div></div></div>`).join('');
+
+  const tpls=[
+    {title:'🌱 โพสต์สอน',body:'วันนี้มาแชร์เทคนิค [หัวข้อ]\nที่ใช้ได้จริงในสวนไร่ทิพย์ครับ\n\n✅ [ขั้นตอน 1]\n✅ [ขั้นตอน 2]\n✅ [ขั้นตอน 3]\n\nลองทำแล้วบอกผลได้เลยนะครับ 💬\n#สวนไร่ทิพย์'},
+    {title:'📸 Caption สวยๆ',body:'ช่วงเวลาในสวนที่ชอบที่สุด 🌿\nธรรมชาติสอนให้รู้จักความอดทน\nทุกเมล็ดพันธุ์ต้องการเวลา\n.\n.\n#สวนไร่ทิพย์ #farmlife #ชีวิตสวน'},
+    {title:'🔥 Engagement Post',body:'คำถามวันนี้:\n[ถาม]\n\nก. [ตัวเลือก 1]\nข. [ตัวเลือก 2]\nค. [ตัวเลือก 3]\n\nคอมเมนต์ข้างล่างได้เลยครับ 👇\n#สวนไร่ทิพย์'},
+    {title:'🎉 เก็บเกี่ยว',body:'ผลผลิตรอบนี้ดีมากครับ! 🥬🌽\nปลูกมา [X] วัน\nได้ผลผลิต [Y] กิโลกรัม\nความภูมิใจ: 100/100 ❤️\n\n#เก็บเกี่ยว #สวนไร่ทิพย์ #FarmFresh'},
+  ];
+  document.getElementById('tpl-grid').innerHTML=tpls.map(t=>`<div class="tpl-card"><div class="tpl-title">${t.title}</div><div class="tpl-body">${t.body}</div><button class="tpl-copy" onclick="copyTpl(this,'${encodeURIComponent(t.body)}')">📋 คัดลอก</button></div>`).join('');
+}
+function useIdea(el){
+  document.getElementById('f-title').value=el.querySelector('.idea-title').textContent;
+  openModal();
+}
+function copyTpl(btn,enc){
+  navigator.clipboard.writeText(decodeURIComponent(enc)).catch(()=>{});
+  btn.textContent='✅ คัดลอกแล้ว';
+  setTimeout(()=>btn.textContent='📋 คัดลอก',2000);
+  toast('คัดลอก caption แล้ว!');
+}
+
+// ════ MODAL ════
+function openModal(date=''){
+  const t=new Date();
+  document.getElementById('f-date').value=date||(activeMonth+'-01');
+  document.getElementById('overlay').classList.add('open');
+}
+function openModalDate(d){ selPlatforms=[]; document.querySelectorAll('.pp').forEach(p=>p.className='pp'); openModal(d) }
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); resetForm() }
+function maybeClose(e){ if(e.target.id==='overlay') closeModal() }
+function resetForm(){
+  ['f-title','f-hashtag','f-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-type').selectedIndex=0;
+  document.getElementById('f-status').selectedIndex=0;
+  selPlatforms=[];
+  document.querySelectorAll('.pp').forEach(p=>p.className='pp');
+}
+function toggleP(p,el){
+  const idx=selPlatforms.indexOf(p);
+  const m={TikTok:'p-tiktok',Facebook:'p-fb',Instagram:'p-ig',YouTube:'p-yt'};
+  if(idx>-1){selPlatforms.splice(idx,1);el.className='pp'}
+  else{selPlatforms.push(p);el.className=`pp ${m[p]}`}
+}
+function saveContent(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){alert('กรุณาใส่หัวข้อ');return}
+  if(!selPlatforms.length){alert('กรุณาเลือกแพลตฟอร์ม');return}
+  selPlatforms.forEach(p=>{
+    contents.push({id:nextId++,title,platform:p,type:document.getElementById('f-type').value,date:document.getElementById('f-date').value,hashtag:document.getElementById('f-hashtag').value,note:document.getElementById('f-note').value,status:document.getElementById('f-status').value});
+  });
+  persist(); closeModal(); renderPage(activePage); updateBadge();
+  toast('เพิ่มคอนเทนต์เรียบร้อย 🎉');
+}
+
+// ════ TOAST ════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=`<span>✅</span> ${msg}`;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ════ INIT ════
+initMonthPills();
+renderDash();
+renderMarketing();
+updateBadge();
+</script>
+</body>
+</html>
